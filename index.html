@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://drive.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://drive.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Digital Citizenship · Grade 8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -354,7 +354,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 
 /* magazine body: two balanced columns so no side is left empty */
 .mag-cols { column-count: 2; column-gap: clamp(28px, 3.2vw, 56px); column-rule: 1px solid var(--rule-2); column-fill: balance; }
-.mag-cols > * { break-inside: avoid; -webkit-column-break-inside: avoid; }
+.mag-cols > .mag-fig, .mag-cols > .terms, .mag-cols > aside, .mag-cols > .think, .mag-cols > ul { break-inside: avoid; -webkit-column-break-inside: avoid; }
 .mag-cols p { color: #2e3443; font-size: 16.5px; line-height: 1.72; margin: 0 0 14px; } .mag-cols p b { color: var(--ink); }
 .mag-cols p.drop::first-letter { float: left; font-family: var(--serif); font-size: 3.4em; line-height: .9; padding: 4px 8px 0 0; color: var(--gold); font-weight: 600; }
 .mag-cols .mag-fig { position: static; margin: 0 0 18px; display: block; }
@@ -363,6 +363,11 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 .mag-ex { background: var(--white); border: 1px solid var(--rule); border-top: 3px solid var(--navy); border-radius: 4px; padding: 14px 18px; }
 .mag-ex b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); } .mag-ex p { margin: 6px 0 0 !important; font-size: 15.5px !important; }
 @media (max-width: 1000px) { .mag-cols { column-count: 1; column-rule: 0; } }
+
+.mag-video { margin: 0 0 clamp(20px, 2.4vw, 32px); }
+.vid-frame { position: relative; aspect-ratio: 16 / 9; background: #11151d; border-radius: 6px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(20,30,50,.55); max-height: 70vh; }
+.vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mag-video figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); } .mag-video figcaption span { color: var(--muted); }
 
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
@@ -720,6 +725,10 @@ window.BOOK = {
    "ex": {
     "t": "Try this",
     "x": "For one day, write down every time you pick up your phone and why. At the end of the day, circle the times you chose to use it and underline the times it was automatic. Most people are surprised by how many are underlined."
+   },
+   "video": {
+    "id": "Pc-qk0t8ms4",
+    "title": "Teen Voices: The Pressure to Stay Connected"
    }
   },
   {
@@ -984,6 +993,10 @@ window.BOOK = {
    "ex": {
     "t": "In real life",
     "x": "Many teens say they use social media to stay connected and to be creative, but also report feeling left out when they see photos of events they were not invited to. Noticing both feelings is the first step to using it in a healthy way."
+   },
+   "video": {
+    "id": "ottnH427Fr8",
+    "title": "Teen Voices: Oversharing and Your Digital Footprint"
    }
   },
   {
@@ -1110,6 +1123,10 @@ window.BOOK = {
    "ex": {
     "t": "Know the facts",
     "x": "In many countries, creating, sending or keeping intimate images of anyone under 18 is against the law, even if the people involved are the same age and agreed. Schools also treat it as a serious safeguarding issue."
+   },
+   "video": {
+    "id": "IZwVT6WnPQY",
+    "title": "Teen Voices: Sexting, Relationships and Risks"
    }
   },
   {
@@ -1556,7 +1573,10 @@ window.BOOK = {
     if (dev || other) { e.preventDefault(); e.stopPropagation(); if (dev) strike("Tried to open developer tools"); else toast("That shortcut is turned off on this page."); }
   }, true);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") strike("Left the page or switched tabs"); });
-  window.addEventListener("blur", () => setTimeout(() => { if (FM.on && !document.hasFocus() && document.visibilityState === "visible") strike("Clicked outside the page"); }, 400));
+  window.addEventListener("blur", () => setTimeout(() => {
+    const ae = document.activeElement; if (ae && ae.tagName === "IFRAME") return;  /* clicking a lesson video is not leaving the page */
+    if (FM.on && !document.hasFocus() && document.visibilityState === "visible") strike("Clicked outside the page");
+  }, 400));
   ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (FM.on && !fsEl()) { if (Date.now() >= FM.pause) strike("Exited full screen"); showGate(); } }));
   window.addEventListener("beforeprint", () => strike("Tried to print the page"));
   window.addEventListener("beforeunload", e => { if (FM.on || (F.rec && F.rec.state === "recording")) { e.preventDefault(); e.returnValue = ""; } });
@@ -1869,6 +1889,7 @@ window.BOOK = {
     if (pg.type === "read") {
       const r = pg.r;
       return `${run}<header class="mag-head"><div class="kicker">${esc(r.k || "")}</div><h2 class="mag-h">${esc(r.h)}</h2>${r.d ? `<p class="deck">${esc(r.d)}</p>` : ""}</header>
+        ${r.video ? `<figure class="mag-video"><div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.video.id)}?rel=0&modestbranding=1&playsinline=1" title="${esc(r.video.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption><b>Watch:</b> ${esc(r.video.title)} <span>· Common Sense Education</span></figcaption></figure>` : ""}
         <div class="mag-cols">${slideBox(l, r.s)}${termsHTML(r.terms)}${(r.p || []).map((x, j) => `<p class="${j === 0 ? "drop" : ""}">${rich(x)}</p>`).join("")}
         ${r.li ? `<ul class="mag-list">${r.li.map(x => `<li>${rich(x)}</li>`).join("")}</ul>` : ""}
         ${r.ex ? `<aside class="mag-ex"><b>${esc(r.ex.t)}</b><p>${rich(r.ex.x)}</p></aside>` : ""}
