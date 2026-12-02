@@ -404,7 +404,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
    ===================================================================== */
 window.CONFIG = {
   /* Paste your Google Apps Script Web App URL here (it ends in /exec). */
-  API_URL: "https://script.google.com/macros/s/AKfycbw4SNe4AmBw6Ryw2Svh2bmZIIm0kf6MrEx5Bb1Ivzt8TVHXA7FiBGJo_VWHQHVlIgLy/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbxC2zz4G7h8Sffg6Fy2znU2kB-lr3oVuuVpT-5xCq_b3dATDYtbQ3zk5yK9NfvXbq1H/exec",
 
   ADMIN_EMAIL: "gilbertmtanofficial@gmail.com",
   STUDENT_DOMAIN: "stu.vinschool.edu.vn",
@@ -2395,6 +2395,13 @@ window.BOOK = {
   }
   function paneLinks() {
     const d = S.A.d, inv = d.invites || {}, base = location.href.split("#")[0];
+    if (!d.invites) {
+      $("#pane").innerHTML = `<div class="msg bad" style="max-width:760px"><b>Your Google Apps Script backend is still the old version.</b> Invite links need the new <b>Code.gs</b>.
+        <ol style="margin:8px 0 0;padding-left:20px"><li>Open your Apps Script project (personal account) and replace all the code in Code.gs with the new file, then press Save.</li>
+        <li>Click <b>Deploy → Manage deployments</b>, click the <b>pencil</b>, set <b>Version</b> to <b>New version</b>, then <b>Deploy</b>.</li>
+        <li>Open your Web App link in a new tab. It should show <span class="mono">"version":10</span>.</li><li>Come back here and press <b>Refresh</b>.</li></ol></div>`;
+      return;
+    }
     const url = g => inv[g] ? `${base}#join/${inv[g].code}` : "";
     $("#pane").innerHTML = `<p class="small muted" style="max-width:760px">The website only opens for people who arrive through one of these links. Each class link puts new students straight into that class. The Public link is for anyone outside school; they can sign up with any email and appear under <b>Public</b>. <b>New link</b> replaces the old one: anyone using the old link must open the new one before they can sign in again. <b>Turn off</b> blocks the link until you turn it back on.</p>
       <div class="tbl-wrap mt"><table class="tbl"><tr><th>Who</th><th>Invite link</th><th>Status</th><th>Sign-ups</th><th></th></tr>
