@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; media-src 'self' blob:; frame-src https://drive.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' blob:; frame-src https://drive.google.com https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Digital Citizenship · Grade 8</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -293,8 +293,9 @@ body.viewer-open { overflow: hidden; }
 .book { position: relative; } .book.turning { perspective: 4200px; perspective-origin: 40% 30%; }
 .leaf { position: relative; background: #fffdf8; border: 1px solid #e4ded1; border-radius: 3px 10px 10px 3px; padding: clamp(22px, 3vw, 52px) clamp(20px, 3.4vw, 60px) clamp(28px, 3vw, 48px);
   box-shadow: inset 18px 0 22px -18px rgba(60,40,10,.22), 0 1px 0 #e9e3d6, 0 4px 0 -1px #f4efe4, 0 5px 0 -1px #e4ded1, 0 9px 0 -2px #f4efe4, 0 10px 0 -2px #e4ded1, 0 30px 50px -28px rgba(20,30,50,.4);
-  transform-origin: left center; backface-visibility: hidden; min-height: 520px; }
+  transform-origin: left center; min-height: 520px; }
 .leaf::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 100%); opacity: 0; }
+.leaf.flip-out, .leaf.flip-in { backface-visibility: hidden; }
 .leaf.flip-out { position: absolute; top: 0; left: 0; right: 0; z-index: 3; animation: leaf-out .75s cubic-bezier(.45,.05,.35,1) forwards; }
 .leaf.flip-out::after { animation: leaf-shade .75s ease-in forwards; }
 .leaf.flip-in { position: absolute; top: 0; left: 0; right: 0; z-index: 3; animation: leaf-in .75s cubic-bezier(.45,.05,.35,1) both; }
@@ -369,6 +370,14 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 .vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .mag-video figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); } .mag-video figcaption span { color: var(--muted); }
 
+.vid-poster { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; background: #11151d center / cover no-repeat; display: grid; place-items: center; }
+.vid-poster::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,14,22,.15), rgba(10,14,22,.55)); transition: background .2s; }
+.vid-poster:hover::before { background: linear-gradient(180deg, rgba(10,14,22,.05), rgba(10,14,22,.4)); }
+.vid-play { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,.4); transition: transform .2s; }
+.vid-play::after { content: ""; position: absolute; left: 34px; top: 26px; border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #fff; }
+.vid-poster:hover .vid-play { transform: scale(1.08); }
+.vid-label { position: absolute; left: 16px; bottom: 14px; color: #fff; font-weight: 700; font-size: 14px; letter-spacing: .04em; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -379,7 +388,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 8 · with videos</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 9 · video play button</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1889,7 +1898,7 @@ window.BOOK = {
     if (pg.type === "read") {
       const r = pg.r;
       return `${run}<header class="mag-head"><div class="kicker">${esc(r.k || "")}</div><h2 class="mag-h">${esc(r.h)}</h2>${r.d ? `<p class="deck">${esc(r.d)}</p>` : ""}</header>
-        ${r.video ? `<figure class="mag-video"><div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.video.id)}?rel=0&modestbranding=1&playsinline=1" title="${esc(r.video.title)}" loading="lazy" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe></div><figcaption><b>Watch:</b> ${esc(r.video.title)} <span>· Common Sense Education</span></figcaption></figure>` : ""}
+        ${r.video ? `<figure class="mag-video"><div class="vid-frame"><button type="button" class="vid-poster" data-yt="${esc(r.video.id)}" data-title="${esc(r.video.title)}" style="background-image:url('https://i.ytimg.com/vi/${encodeURIComponent(r.video.id)}/hqdefault.jpg')"><span class="vid-play" aria-hidden="true"></span><span class="vid-label">Play video</span></button></div><figcaption><b>Watch:</b> ${esc(r.video.title)} <span>· Common Sense Education</span></figcaption></figure>` : ""}
         <div class="mag-cols">${slideBox(l, r.s)}${termsHTML(r.terms)}${(r.p || []).map((x, j) => `<p class="${j === 0 ? "drop" : ""}">${rich(x)}</p>`).join("")}
         ${r.li ? `<ul class="mag-list">${r.li.map(x => `<li>${rich(x)}</li>`).join("")}</ul>` : ""}
         ${r.ex ? `<aside class="mag-ex"><b>${esc(r.ex.t)}</b><p>${rich(r.ex.x)}</p></aside>` : ""}
@@ -1942,6 +1951,8 @@ window.BOOK = {
       </div><aside class="rail" id="bookRail"></aside></div>`;
     B.root = view.querySelector(".reader");
     B.root.addEventListener("click", e => {
+      const yt = e.target.closest("[data-yt]");
+      if (yt) { const f = document.createElement("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`; f.title = yt.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin"; yt.replaceWith(f); return; }
       const t = e.target.closest("[data-step],[data-turn],[data-go]"); if (!t || t.disabled) return;
       if (t.closest("[data-viewer]")) return;
       if (t.dataset.step) turnTo(B.i + +t.dataset.step);
