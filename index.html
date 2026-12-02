@@ -352,6 +352,18 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 .mag-text { font-size: 17px; } .mag-text > p:first-child { margin-top: 0; }
 @media (max-width: 1100px) { .mag-side { position: static; } }
 
+/* magazine body: two balanced columns so no side is left empty */
+.mag-cols { column-count: 2; column-gap: clamp(28px, 3.2vw, 56px); column-rule: 1px solid var(--rule-2); column-fill: balance; }
+.mag-cols > * { break-inside: avoid; -webkit-column-break-inside: avoid; }
+.mag-cols p { color: #2e3443; font-size: 16.5px; line-height: 1.72; margin: 0 0 14px; } .mag-cols p b { color: var(--ink); }
+.mag-cols p.drop::first-letter { float: left; font-family: var(--serif); font-size: 3.4em; line-height: .9; padding: 4px 8px 0 0; color: var(--gold); font-weight: 600; }
+.mag-cols .mag-fig { position: static; margin: 0 0 18px; display: block; }
+.mag-cols .terms { margin: 0 0 18px; }
+.mag-cols .mag-box, .mag-cols .think, .mag-cols .mag-ex { margin: 0 0 16px; }
+.mag-ex { background: var(--white); border: 1px solid var(--rule); border-top: 3px solid var(--navy); border-radius: 4px; padding: 14px 18px; }
+.mag-ex b { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--navy); } .mag-ex p { margin: 6px 0 0 !important; font-size: 15.5px !important; }
+@media (max-width: 1000px) { .mag-cols { column-count: 1; column-rule: 0; } }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -651,216 +663,712 @@ window.PAGES = {"L1-homework": {"pages": 1, "w": 1000, "h": 1295, "src": "data:i
                k = kicker, h = headline, d = standfirst, p = paragraphs,
                li = list, terms = key words, box = { t: title, x: text }, q = "stop and think" question */
 window.BOOK = {
-L1: [
-  { s: 4, k: "Look closely", h: "What do you see?",
-    d: "Before we talk about apps and screens, start with a picture.",
-    p: ["Look carefully at the image on this page. Take your time. Notice the person, their body language, the device in their hand and everything happening around it.",
-        "Pictures like this show something most of us know but rarely say out loud: our phones are always calling for our attention. A buzz, a sound, a red dot on an icon. Each one asks us to stop what we are doing and look.",
-        "Some of this is useful. A message from a parent, a reminder about homework or a call from a friend matters. But a lot of it is designed simply to pull us back to the screen, again and again."],
-    q: "What do you think when you see this image? If you posted it online, what caption would you write?" },
-  { s: 5, k: "Key word", h: "Habits: the things we do without thinking",
-    d: "Most of what we do with our phones isn't really a choice. It's a habit.",
-    terms: [["Habit", "Something we do automatically without thinking."]],
-    p: ["Brushing your teeth, putting on your seatbelt, checking your phone the moment you wake up: these are habits. You don't decide to do them each time. Your brain runs them on autopilot.",
-        "Habits form in a loop. First there is a <b>cue</b> (a buzz or a moment of boredom). Then there is a <b>routine</b> (unlocking the phone and scrolling). Finally there is a <b>reward</b> (a funny video or a new like). The more often the loop repeats, the stronger it becomes.",
-        "Habits are not bad on their own. Good habits save us energy. The question is whether a habit is adding something to your life, or quietly taking time away from the things you care about."],
-    q: "Name one media habit you have. What is the cue that starts it?" },
-  { s: 6, k: "What teens say", h: "“I only meant to check one thing”",
-    d: "Teens describe how easily a few minutes online turns into an hour.",
-    p: ["In the lesson video, teenagers talk honestly about their media habits. Many of them describe the same experience: they pick up their phone to check one message, and suddenly much more time has passed than they planned.",
-        "They point to features that kept them hooked. Videos that play the next one automatically. Feeds that never end. Streaks they didn't want to lose. Notifications that pull them back in during homework or late at night.",
-        "Some also describe habits that make their lives better: staying close to friends who live far away, learning new skills, or finding communities who share their interests. The difference often comes down to whether they are in control, or the app is."],
-    li: ["What media habits did the teens talk about?", "Which design features hooked them?", "Do you think their media habits add value and meaning to their lives? Why?"] },
-  { s: 7, k: "Key words", h: "Hooked by design",
-    d: "Many apps are built by teams whose job is to keep you on the screen for as long as possible.",
-    terms: [["Addictive design", "Features or aspects of a device or app that are intended to hook the user into frequent use."], ["Feedback loop", "A response to something you do or post online that causes your brain to experience a temporary moment of pleasure."]],
-    p: ["Every like, comment, view and new follower gives your brain a small burst of pleasure. You post, people react, you feel good, so you post again and keep checking for more. That cycle is a <b>feedback loop</b>.",
-        "Designers know this, and many apps are built around it. <b>Infinite scroll</b> removes the natural stopping point at the bottom of a page. <b>Autoplay</b> starts the next video before you have decided whether you want it. <b>Streaks</b> make you feel you will lose something if you take a day off. <b>Notifications</b> are timed to bring you back.",
-        "None of this means you are weak if you find it hard to put your phone down. These features are designed by experts to be hard to resist. Knowing how they work is the first step to taking back control."],
-    box: { t: "Spot it", x: "Next time you use your favourite app, count how many features try to keep you there longer: endless feeds, autoplay, streaks, badges and pop-up alerts." } },
-  { s: 8, k: "Key word", h: "Humane design: technology that's on your side",
-    d: "Not every feature is built to trap you. Some are built to help.",
-    terms: [["Humane design", "Features or aspects of a device or app that prioritise what's good for people's lives."]],
-    p: ["Humane design puts the person first. Instead of asking “How do we keep them scrolling?”, it asks “How do we make their life better?”",
-        "You have probably used humane features already. <b>Do Not Disturb</b> silences alerts while you study or sleep. <b>Screen-time reports</b> show you honestly how long you spend in each app. <b>Daily limits</b> remind you when you have reached the time you chose. Apps that let <b>you</b> choose which notifications to get, and how many, are also humanely designed.",
-        "A good test for any feature: does it help me reach <i>my</i> goals, or the company's goals? When a feature gives you more choice and more control, it is usually humane. When it takes choice away, it is usually addictive."],
-    q: "Which settings on your own phone or apps are examples of humane design?" },
-  { s: 9, k: "Your turn", h: "Humane or brain drain?",
-    d: "Now use what you have learned to judge real apps, starting with the ones you use most.",
-    p: ["In the worksheet at the end of this lesson, you will read about two apps. Sam uses a meditation app to prepare for soccer games. Lisa uses a messaging app to chat with friends. Your job is to find the features in each app that use humane design, and decide whether each app adds value to their lives.",
-        "Then you will turn to your own life. Choose a device, app or website you spend a lot of time on. Sort its features into two columns: <b>humane design</b> (helps you) and <b>addictive design</b> (hooks you). Look back at Sam's and Lisa's apps if you are unsure where a feature belongs.",
-        "Finally, write three rules to help you stay in control when you use apps with addictive design. Keep one for social media, one for gaming and one for video. Good rules are specific: “No phone after 9:30 pm” works better than “Use my phone less”."],
-    box: { t: "Remember", x: "There is no perfect app and no perfect user. The goal is balance: using technology in ways that add meaning to your life." } }
-],
-L2: [
-  { s: 4, k: "Look closely", h: "Who is watching?",
-    d: "Every time you go online, you leave clues about yourself.",
-    p: ["Study the image on this page. What is happening? Who can see what? Think about what the people in the picture might know, and what they might not realise is being shared.",
-        "When we talk about privacy, we often think of strangers or hackers. But much of the information collected about us is gathered quietly by the apps, games and websites we use every day, often with our permission, even if we didn't read what we agreed to.",
-        "This lesson is about noticing that collection, deciding what you are comfortable with and learning the tools that put you back in charge."],
-    q: "What kinds of information do you think the apps on your phone know about you?" },
-  { s: 5, k: "Key word", h: "What does privacy mean to you?",
-    d: "Privacy isn't about having something to hide. It's about choosing who gets to know what.",
-    terms: [["Privacy", "Protection from being observed or tracked by others, including the government, the public, or selected individuals or groups."]],
-    p: ["You probably share different things with different people. Your best friend might know who you have a crush on. Your parents know your address and your health history. Your teacher knows your grades. A stranger on the internet should know none of these.",
-        "Online, those lines can blur. A post meant for friends can be screenshotted and shared. A quiz that asks for your pet's name and your birthday might be collecting answers to common security questions. A free app may be paid for by selling information about how you use it.",
-        "Protecting your privacy means deciding, on purpose, what you share, with whom, and for how long."],
-    q: "List three things you'd share with close friends but not with the public." },
-  { s: 7, k: "Key word", h: "Cookies: the trackers you agreed to",
-    d: "That pop-up asking you to “Accept all cookies” is about much more than biscuits.",
-    terms: [["Cookies", "Small text files placed on your device by the sites you visit that collect information about your device and your activity."]],
-    p: ["Have you ever seen a screen asking you to accept cookies? Most people click “Accept” without reading it. Some cookies are helpful: they keep you logged in or remember what is in your shopping basket.",
-        "Others are used for <b>tracking</b>. They record which pages you visit, what you click and how long you stay. Advertising companies can collect this information across many different websites to build a profile of your interests.",
-        "That is why you can look at a pair of shoes on one site and then see ads for the same shoes on social media, in your search results and on a news site. It isn't a coincidence. It's tracking."],
-    box: { t: "Tip 1", x: "Turn off cookies in your browser settings, or choose “Reject all” or “Necessary only” when a cookie banner appears." } },
-  { s: 10, k: "Key words", h: "Privacy settings and the power to opt out",
-    d: "Most apps give you more control than you think. You just have to look for it.",
-    terms: [["Privacy settings", "Choices a website or app might give you about what information is visible to other users and third parties."], ["Opt out", "To choose to not participate in something."]],
-    p: ["Inside almost every app is a settings menu, and inside that is usually a section about privacy. This is where you decide who can see your posts, who can message you, whether your location is shared and whether your activity is used for personalised ads.",
-        "Many of these options are switched <b>on</b> by default, which means the app shares the most information unless you change it. Opting out means switching off the features you're not comfortable with.",
-        "It takes a few minutes, but it is one of the most powerful things you can do. Check your settings when you first install an app, and again after big updates, because settings sometimes change."],
-    box: { t: "Tip 2", x: "Review each app's privacy settings and opt out of any sharing options you're not comfortable with." } },
-  { s: 12, k: "Key words", h: "Reading the fine print",
-    d: "Privacy policies and terms of service are long for a reason, but you can still understand the important parts.",
-    terms: [["Privacy policy", "A legal document that an app or website must provide that describes what user information they collect and how they use it."], ["Terms of service", "A legal document that describes the rules the company and users must obey when they use the app or website."]],
-    p: ["When you tap “I agree”, you are signing a kind of contract. The <b>privacy policy</b> explains what the company collects about you and what it does with it. The <b>terms of service</b> set out the rules: what you can post, what the company can do with your content and what happens if you break the rules.",
-        "These documents are often long and full of legal language. You don't have to read every word, but you can search them for key words like <i>share</i>, <i>third parties</i>, <i>location</i>, <i>advertising</i> and <i>delete</i>.",
-        "If an app wants far more information than it needs to work (for example, a torch app asking for your contacts), that's a warning sign."] },
-  { s: 13, k: "A tool you can use", h: "Before you sign up, ASK",
-    d: "Three questions that help you decide whether an app is worth the information it wants.",
-    li: ["<b>A — Accessed.</b> What will be accessed? Your camera, microphone, contacts, photos or location?", "<b>S — Shared.</b> What will be shared with other people or companies, such as advertisers or partners?", "<b>K — Known.</b> What could be known about me if I use this? Think about what someone could learn by putting all that information together."],
-    p: ["Use ASK whenever you download a new app, sign up for a website or take an online quiz. If the answers make you uncomfortable, you can change the settings, choose a different app or decide not to use it at all.",
-        "Protecting your privacy comes down to three habits: turn off unnecessary cookies, check your privacy settings and opt out of what you don't want, and use ASK on privacy policies before you agree."],
-    box: { t: "Tip 3", x: "Review the privacy policy and terms of service, and use ASK to analyse how using the app will affect your privacy." } },
-  { s: 14, k: "Your turn", h: "Be an ad detective",
-    d: "Put the three tips to work on a real situation.",
-    p: ["In the worksheet at the end of this lesson, you will meet Keet. He saw a pair of shoes he liked, searched for them online and posted a picture to ask his friends what they thought. The next day, ads for those exact shoes followed him everywhere.",
-        "Your job is to work out how the advertisers knew, what Keet could have done differently and how you feel about apps that collect and share information about you.",
-        "For homework, you will sit down with a family member and look at common online activities, like personality quizzes and “free gift” surveys, that quietly collect personal information."] }
-],
-L3: [
-  { s: 4, k: "Warm up", h: "Good, bad or somewhere in the middle?",
-    d: "Everyone has a story about social media. Start with yours.",
-    p: ["Think silently for a moment. How would you describe your experiences with social media, either your own or those of people you know? Has it been mostly good, mostly bad or somewhere in the middle?",
-        "For many teens, the answer is “all of the above”. Social media can help you stay close to friends, discover new ideas, share your creativity and find people who understand you. It can also bring pressure to look perfect, fear of missing out, drama and posts you wish you could take back.",
-        "Both sides are real. This lesson is about getting the good parts while protecting yourself and others from the bad ones."],
-    q: "How would you describe your experience with social media? Why?" },
-  { s: 5, k: "What teens say", h: "Two sides of the same screen",
-    d: "In the lesson video, teens share very different views on social media.",
-    p: ["Some teens describe social media as a lifeline: a way to talk to friends after school, keep up with family abroad or learn from creators they admire. Others talk about the stress of comparing themselves to others, the pressure to post and the way an embarrassing moment can spread in minutes.",
-        "Several of them mention drawbacks they didn't see coming: a joke taken the wrong way, a photo shared without permission or a post from years ago that came back to bite them.",
-        "As you think about their views, notice which ones match your own experience and which ones challenge it."],
-    li: ["Which viewpoint in the video do you agree with, and why? Be specific.", "What are some of the drawbacks of social media that the teens brought up?"] },
-  { s: 6, k: "Key word", h: "Oversharing",
-    d: "Sometimes the problem isn't what others do to us, but what we share ourselves.",
-    terms: [["Oversharing", "When people share something they later regret."]],
-    p: ["Oversharing happens when we post something in the moment, because we are excited, upset, bored or want attention, and later wish we hadn't. It might be a personal secret, an angry rant, a revealing photo or information about where we are.",
-        "Once something is posted, you lose control of it. Friends can screenshot it. Posts can be forwarded far beyond the people you meant to see them. Even “disappearing” messages can be saved.",
-        "A simple habit helps: pause before you post. Ask yourself how you would feel if your teacher, your grandparent or a future employer saw it."],
-    q: "Have you ever seen someone overshare online? What happened next?" },
-  { s: 7, k: "Key word", h: "Your digital footprint",
-    d: "Every post, like, comment and tag leaves a trail, and not all of it is made by you.",
-    terms: [["Digital footprint", "All the information online about a person, either posted by that person or others, intentionally or unintentionally."]],
-    p: ["Your digital footprint includes the things you post on purpose: photos, videos, comments. It also includes things you might not think about: what you like, who you follow, the groups you join and the information apps collect in the background.",
-        "Importantly, other people add to your footprint too. A friend tags you in a party photo. A classmate shares a screenshot of your message. A relative posts your school picture. You didn't post any of it, but it still becomes part of how the world sees you.",
-        "Your footprint can be positive. It can show your talents, your kindness and the causes you care about. The goal isn't to disappear from the internet, but to leave a footprint you are proud of."] },
-  { s: 8, k: "Think it through", h: "The Rings of Responsibility",
-    d: "When you use social media, your actions ripple outwards.",
-    p: ["Picture three circles, one inside the other. In the centre is <b>you</b>. The middle ring is the people around you, your <b>friends, family and classmates</b>. The outer ring is your wider <b>community</b>: your school, your city and everyone online.",
-        "<b>Responsibility to yourself</b> means protecting your own digital footprint, your reputation and your well-being. That includes thinking before you post and taking breaks when you need them.",
-        "<b>Responsibility to others</b> means caring about their footprints too: asking before you post a photo of someone, not sharing private messages and not piling on when someone is being mocked.",
-        "<b>Responsibility to your community</b> means helping to make online spaces kinder and more truthful for everyone."] },
-  { s: 9, k: "Reflect", h: "What do you owe yourself, and others?",
-    d: "Two questions to think about before you complete the handout.",
-    li: ["What responsibilities do you have to <b>yourself</b> when you use social media? How can you be responsible for your own digital footprint?", "What responsibilities do you have to <b>others</b> when you use social media? How can you be responsible for other people's digital footprints?"],
-    p: ["In class, you shared your ideas in a circle, one minute each. Now you will write your own answers in the handout at the end of this lesson.",
-        "Be specific. Instead of “be careful online”, write what being careful actually looks like: “I ask friends before I post a photo of them” or “I don't post when I'm angry”."],
-    box: { t: "Exit ticket", x: "Write down one example you would like to use in your own life around being responsible for your own digital footprint, or the footprints of others." } }
-],
-L4: [
-  { s: 4, k: "Key word", h: "Sharing yourself with someone",
-    d: "Being open with people we trust is part of every close relationship. But online, it carries extra risks.",
-    terms: [["Self-disclosure", "Sharing private or personal thoughts and feelings with someone."]],
-    p: ["When we tell a friend how we really feel, admit a worry or share a secret, we are practising self-disclosure. It builds trust and closeness. It's how friendships and relationships grow.",
-        "Online, self-disclosure can feel easier. It's late, you're texting, and it feels private. But anything shared digitally can be saved, screenshotted and forwarded. A message meant for one person can reach many.",
-        "This doesn't mean you should never share personal things. It means thinking carefully about <i>what</i> you share, <i>how</i> you share it and <i>who</i> you are sharing it with."],
-    q: "What are the benefits of sharing personal thoughts with someone you trust? What are the risks when it happens online?" },
-  { s: 5, k: "Key word", h: "Understanding sexting",
-    d: "A serious topic, discussed respectfully and honestly.",
-    terms: [["Sexting", "Digital sharing of intimate images or videos with another person."]],
-    p: ["Sexting means sending intimate (private and revealing) images or videos to someone. Teens in the lesson video talked about why it sometimes happens: pressure from a partner, wanting to seem mature, wanting to feel accepted or believing it will stay private.",
-        "They also talked about the risks. Images can be shared without permission, used to embarrass or threaten someone, or spread across a whole school in minutes. Once an image is out, it is almost impossible to get back. For people under 18, creating or sharing these images can also have serious legal consequences.",
-        "Talking about this openly isn't about blaming anyone. It's about knowing the risks, knowing your rights and knowing what to do."] },
-  { s: 6, k: "Before we discuss", h: "Respectful discussion norms",
-    d: "Some conversations need extra care. These four agreements keep everyone safe.",
-    li: ["<b>Speak your truth.</b> Share your own views and experiences honestly.", "<b>Respect others' viewpoints.</b> People may see things differently, and that's OK.", "<b>Don't interrupt.</b> Let people finish their thoughts.", "<b>Disagree respectfully.</b> Challenge ideas, not people."],
-    p: ["These norms apply in class, and they are a good guide for difficult conversations online too."] },
-  { s: 8, k: "Key word", h: "Trust your red flag feelings",
-    d: "That uneasy feeling in your stomach is information. Listen to it.",
-    terms: [["Red flag feeling", "When something happens on digital media that makes you feel uncomfortable, worried, sad or anxious."]],
-    p: ["Sometimes a message, a request or a conversation online makes you feel uneasy, even if you can't explain why. Maybe someone is pushing you to share something you don't want to. Maybe a joke goes too far. Maybe a conversation suddenly feels different.",
-        "That feeling is a <b>red flag</b>. It is your brain telling you something isn't right. You don't need a perfect reason to say no, slow down or step away.",
-        "Red flag feelings are a signal to pause and think about your options, not to panic. The next page gives you a step-by-step way to do exactly that."] },
-  { s: 9, k: "A thinking routine", h: "Feelings & Options",
-    d: "Four steps for working through a tricky situation, online or offline.",
-    li: ["<b>Identify.</b> Who is involved? What dilemma or challenge are they facing?", "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?", "<b>Imagine.</b> Come up with as many ways to handle it as you can. There's no one right answer. Then choose the option that might lead to the most positive outcome, where most people feel good or taken care of.", "<b>Say.</b> Think about the option you chose. What could the people involved actually say?"],
-    p: ["In the worksheet at the end of this lesson, you will use these steps to help Alyssa, a 16-year-old whose boyfriend starts a late-night text conversation that gives her a red flag feeling."] },
-  { s: 11, k: "Remember", h: "It is never OK to…",
-    d: "Some things are always wrong, no matter the situation.",
-    li: ["<b>Pressure someone</b> into doing something they're not comfortable with, like sexting.", "<b>Feel pressured to sext</b> because someone is harassing or even blackmailing you. If this happens, block the contact, tell a trusted adult and contact local law enforcement or a crisis line.", "<b>Share or forward</b> a sext that someone has sent to you. Your actions could embarrass, humiliate and devastate someone."],
-    box: { t: "If something goes wrong", x: "It is never too late to get help. Talk to a parent, a teacher, the school counsellor or another adult you trust. You won't be the first person they've helped, and you don't have to handle it alone." } }
-],
-L5: [
-  { s: 4, k: "Look closely", h: "Reading a work of art",
-    d: "Start by looking at the artwork “Internetic” by James Joyce.",
-    li: ["What do you see?", "What do you think about what you see?", "What does the artwork make you wonder?"],
-    p: ["Take a full minute to look before you answer. Notice the shapes, colours, figures and any symbols. Artists often use images to show big ideas, such as how technology connects us, divides us or changes the way we see each other.",
-        "There's no wrong answer when you respond to art. Your first reaction tells you something about your own experience of the internet."] },
-  { s: 5, k: "Key word", h: "What is hate speech?",
-    d: "Words that attack people for who they are.",
-    terms: [["Hate speech", "An attack using any form of communication targeting a person or people because of a group they belong to: race, gender, religion, ability, sexual orientation, etc."]],
-    p: ["Hate speech is different from a disagreement or an insult. It targets someone because of a group they belong to, a part of their identity they can't or shouldn't have to change.",
-        "Online, hate speech can take many forms: comments, memes, videos, usernames, “jokes” and even likes and shares that spread hateful content further. Because it spreads quickly and reaches many people, it can make whole groups feel unsafe, unwelcome or afraid.",
-        "Even when it's presented as “just a joke”, hate speech causes real harm to real people."] },
-  { s: 6, k: "Key word", h: "Behind the mask",
-    d: "Why do people say things online they would never say face to face?",
-    terms: [["Anonymous", "Without a name or other information that identifies a person."]],
-    p: ["Many apps let people post without showing their real name or face. Being anonymous can be positive: it can protect people who are sharing something personal or speaking up about something dangerous.",
-        "But anonymity can also make some people feel that the normal rules don't apply. When nobody knows who you are, it can be easier to be cruel, to pile on or to post hateful content without thinking about the person on the other side of the screen.",
-        "Remember: anonymous doesn't mean invisible. Platforms keep records, and the harm caused is just as real."] },
-  { s: 7, k: "Look again", h: "Same picture, new title",
-    d: "Now imagine the artwork is called “Online Hate Speech”.",
-    li: ["What do you see now?", "What do you think about what you see?", "What does the artwork make you wonder now?"],
-    p: ["Notice how a new title changes what you notice. Images that seemed to be about connection might now look like division. Figures that seemed busy might now look targeted or isolated.",
-        "This is a reminder that context changes meaning, online as well as in art. A meme or comment that seems harmless to one person can feel very different to someone it's aimed at."] },
-  { s: 9, k: "Digital dilemma", h: "The hurtful meme",
-    d: "What would you do if a friend you respect liked something hateful?",
-    p: ["Maya saw that one of her friends, Luke, had “liked” a meme. It showed a picture of diamonds next to a picture of immigration officials, with the caption: “Mexicans are worried about the wrong ICE right now.”",
-        "Maya felt uneasy straight away. There were many Mexican students at her school, including Maya herself. Many were U.S. citizens, but some were not. The meme hit close to home, and everyone could see that Luke had liked it.",
-        "Luke was their class president, elected to represent all of them. Maya also considered him one of her close friends. What should she do?"],
-    q: "Which part of this situation is hate speech? Why might it be hard for Maya to respond?" },
-  { s: 10, k: "Digital dilemma", h: "The fake account",
-    d: "When a friend is targeted, what does it mean to stand with them?",
-    p: ["John and Cat had been close friends since elementary school. One day, Cat found a private Instagram account with John's picture on the profile. Cat already followed John's real account, and she immediately suspected this one wasn't his.",
-        "She requested to follow it. Once she was approved, she saw a series of memes using pictures of John with anti-gay captions. Several classmates had joined in, posting hurtful comments about him.",
-        "Cat now knows something John might not. She also knows that some of their classmates are involved. What are her options?"],
-    q: "Who is involved here, and what might each person be feeling?" },
-  { s: 11, k: "A thinking routine", h: "Working through it: Feelings & Options",
-    d: "Use the same four steps from Lesson 4 to find the best way to respond.",
-    li: ["<b>Identify.</b> Who are the different people involved? What dilemma or challenge are they facing?", "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?", "<b>Imagine.</b> List as many ways to handle the situation as you can. Then choose the option that might lead to the most positive outcome.", "<b>Say.</b> What could the people involved say? Be as specific as possible."],
-    p: ["You will use these steps for both dilemmas in the worksheets at the end of this lesson."] },
-  { s: 13, k: "Key word", h: "When it becomes bullying",
-    d: "Hate speech and cyberbullying often overlap.",
-    terms: [["Cyberbullying", "Using digital devices, sites and apps to intimidate, harm and upset someone."]],
-    p: ["Cyberbullying is repeated, deliberate behaviour meant to hurt someone online: mean messages, embarrassing photos, fake accounts, exclusion from group chats or spreading rumours.",
-        "When cyberbullying targets someone because of their race, religion, gender, ability or sexual orientation, it is also hate speech. The fake account aimed at John is an example of both.",
-        "People who are cyberbullied often feel alone. Knowing that even one person is on their side can make a huge difference."] },
-  { s: 14, k: "Take action", h: "Be an upstander",
-    d: "A bystander sees harm and does nothing. An upstander does something about it.",
-    li: ["<b>Confront the perpetrator.</b> Say something, if it is safe to do so.", "<b>Reach out</b> to the person being targeted to support them.", "<b>Tell a trusted adult</b> about the situation.", "<b>Report or flag</b> the post to the website or app.", "<b>Raise awareness</b> about hate speech at school or in your community."],
-    p: ["You don't have to do all of these, and you don't have to be brave in public. A private message saying “That wasn't OK, I'm here for you” is being an upstander too."],
-    box: { t: "Your turn", x: "At the end of this lesson you will work through both dilemmas, then make an upstander plan with your family." } }
-]
+ "L1": [
+  {
+   "s": 4,
+   "k": "Look closely",
+   "h": "What do you see?",
+   "d": "Before we talk about apps and screens, start with a picture.",
+   "p": [
+    "Look carefully at the image on this page. Take your time. Notice the person, their body language, the device in their hand and everything happening around it.",
+    "Pictures like this show something most of us know but rarely say out loud: our phones are always calling for our attention. A buzz, a sound, a red dot on an icon. Each one asks us to stop what we are doing and look.",
+    "Some of this is useful. A message from a parent, a reminder about homework or a call from a friend matters. But a lot of it is designed simply to pull us back to the screen, again and again."
+   ],
+   "q": "What do you think when you see this image? If you posted it online, what caption would you write?",
+   "ex": {
+    "t": "In real life",
+    "x": "Think about the last time you picked up your phone “for a second”. What made you reach for it: a sound, a vibration, or just habit? Most people check their phones dozens of times a day, often without noticing they are doing it."
+   }
+  },
+  {
+   "s": 5,
+   "k": "Key word",
+   "h": "Habits: the things we do without thinking",
+   "d": "Most of what we do with our phones isn't really a choice. It's a habit.",
+   "terms": [
+    [
+     "Habit",
+     "Something we do automatically without thinking."
+    ]
+   ],
+   "p": [
+    "Brushing your teeth, putting on your seatbelt, checking your phone the moment you wake up: these are habits. You don't decide to do them each time. Your brain runs them on autopilot.",
+    "Habits form in a loop. First there is a <b>cue</b> (a buzz or a moment of boredom). Then there is a <b>routine</b> (unlocking the phone and scrolling). Finally there is a <b>reward</b> (a funny video or a new like). The more often the loop repeats, the stronger it becomes.",
+    "Habits are not bad on their own. Good habits save us energy. The question is whether a habit is adding something to your life, or quietly taking time away from the things you care about."
+   ],
+   "q": "Name one media habit you have. What is the cue that starts it?",
+   "ex": {
+    "t": "In real life",
+    "x": "Lucas always opens a game the moment he sits on the bus. He never decided to make that a rule; it just happened. The bus is the cue, the game is the routine, and the small win is the reward. Changing one part of the loop, like reading on the bus instead, can change the whole habit."
+   }
+  },
+  {
+   "s": 6,
+   "k": "What teens say",
+   "h": "“I only meant to check one thing”",
+   "d": "Teens describe how easily a few minutes online turns into an hour.",
+   "p": [
+    "In the lesson video, teenagers talk honestly about their media habits. Many of them describe the same experience: they pick up their phone to check one message, and suddenly much more time has passed than they planned.",
+    "They point to features that kept them hooked. Videos that play the next one automatically. Feeds that never end. Streaks they didn't want to lose. Notifications that pull them back in during homework or late at night.",
+    "Some also describe habits that make their lives better: staying close to friends who live far away, learning new skills, or finding communities who share their interests. The difference often comes down to whether they are in control, or the app is."
+   ],
+   "li": [
+    "What media habits did the teens talk about?",
+    "Which design features hooked them?",
+    "Do you think their media habits add value and meaning to their lives? Why?"
+   ],
+   "ex": {
+    "t": "Try this",
+    "x": "For one day, write down every time you pick up your phone and why. At the end of the day, circle the times you chose to use it and underline the times it was automatic. Most people are surprised by how many are underlined."
+   }
+  },
+  {
+   "s": 7,
+   "k": "Key words",
+   "h": "Hooked by design",
+   "d": "Many apps are built by teams whose job is to keep you on the screen for as long as possible.",
+   "terms": [
+    [
+     "Addictive design",
+     "Features or aspects of a device or app that are intended to hook the user into frequent use."
+    ],
+    [
+     "Feedback loop",
+     "A response to something you do or post online that causes your brain to experience a temporary moment of pleasure."
+    ]
+   ],
+   "p": [
+    "Every like, comment, view and new follower gives your brain a small burst of pleasure. You post, people react, you feel good, so you post again and keep checking for more. That cycle is a <b>feedback loop</b>.",
+    "Designers know this, and many apps are built around it. <b>Infinite scroll</b> removes the natural stopping point at the bottom of a page. <b>Autoplay</b> starts the next video before you have decided whether you want it. <b>Streaks</b> make you feel you will lose something if you take a day off. <b>Notifications</b> are timed to bring you back.",
+    "None of this means you are weak if you find it hard to put your phone down. These features are designed by experts to be hard to resist. Knowing how they work is the first step to taking back control."
+   ],
+   "box": {
+    "t": "Spot it",
+    "x": "Next time you use your favourite app, count how many features try to keep you there longer: endless feeds, autoplay, streaks, badges and pop-up alerts."
+   },
+   "ex": {
+    "t": "In real life",
+    "x": "Some video apps start the next video within seconds. If you do nothing, you keep watching. Some social apps show a red number on the icon even when nothing important has happened. Both features are there to make stopping harder than continuing."
+   }
+  },
+  {
+   "s": 8,
+   "k": "Key word",
+   "h": "Humane design: technology that's on your side",
+   "d": "Not every feature is built to trap you. Some are built to help.",
+   "terms": [
+    [
+     "Humane design",
+     "Features or aspects of a device or app that prioritise what's good for people's lives."
+    ]
+   ],
+   "p": [
+    "Humane design puts the person first. Instead of asking “How do we keep them scrolling?”, it asks “How do we make their life better?”",
+    "You have probably used humane features already. <b>Do Not Disturb</b> silences alerts while you study or sleep. <b>Screen-time reports</b> show you honestly how long you spend in each app. <b>Daily limits</b> remind you when you have reached the time you chose. Apps that let <b>you</b> choose which notifications to get, and how many, are also humanely designed.",
+    "A good test for any feature: does it help me reach <i>my</i> goals, or the company's goals? When a feature gives you more choice and more control, it is usually humane. When it takes choice away, it is usually addictive."
+   ],
+   "q": "Which settings on your own phone or apps are examples of humane design?",
+   "ex": {
+    "t": "In real life",
+    "x": "Ana turned on Do Not Disturb from 9 pm to 7 am and set her phone to show only messages from family overnight. She did not delete any apps, but she now sleeps better and feels less pressure to reply straight away."
+   }
+  },
+  {
+   "s": 9,
+   "k": "Your turn",
+   "h": "Humane or brain drain?",
+   "d": "Now use what you have learned to judge real apps, starting with the ones you use most.",
+   "p": [
+    "In the worksheet at the end of this lesson, you will read about two apps. Sam uses a meditation app to prepare for soccer games. Lisa uses a messaging app to chat with friends. Your job is to find the features in each app that use humane design, and decide whether each app adds value to their lives.",
+    "Then you will turn to your own life. Choose a device, app or website you spend a lot of time on. Sort its features into two columns: <b>humane design</b> (helps you) and <b>addictive design</b> (hooks you). Look back at Sam's and Lisa's apps if you are unsure where a feature belongs.",
+    "Finally, write three rules to help you stay in control when you use apps with addictive design. Keep one for social media, one for gaming and one for video. Good rules are specific: “No phone after 9:30 pm” works better than “Use my phone less”."
+   ],
+   "box": {
+    "t": "Remember",
+    "x": "There is no perfect app and no perfect user. The goal is balance: using technology in ways that add meaning to your life."
+   },
+   "ex": {
+    "t": "Good rules look like this",
+    "x": "“I only play games after my homework is done.” “I turn off autoplay on video apps.” “My phone charges outside my bedroom at night.” Each rule names a time, a place or a setting, so it is easy to tell whether you kept it."
+   }
+  }
+ ],
+ "L2": [
+  {
+   "s": 4,
+   "k": "Look closely",
+   "h": "Who is watching?",
+   "d": "Every time you go online, you leave clues about yourself.",
+   "p": [
+    "Study the image on this page. What is happening? Who can see what? Think about what the people in the picture might know, and what they might not realise is being shared.",
+    "When we talk about privacy, we often think of strangers or hackers. But much of the information collected about us is gathered quietly by the apps, games and websites we use every day, often with our permission, even if we didn't read what we agreed to.",
+    "This lesson is about noticing that collection, deciding what you are comfortable with and learning the tools that put you back in charge."
+   ],
+   "q": "What kinds of information do you think the apps on your phone know about you?",
+   "ex": {
+    "t": "In real life",
+    "x": "A fitness app might know your daily route, a music app knows your moods from what you play, and a map app knows where you live and go to school. Separately they seem harmless; together they paint a detailed picture of your life."
+   }
+  },
+  {
+   "s": 5,
+   "k": "Key word",
+   "h": "What does privacy mean to you?",
+   "d": "Privacy isn't about having something to hide. It's about choosing who gets to know what.",
+   "terms": [
+    [
+     "Privacy",
+     "Protection from being observed or tracked by others, including the government, the public, or selected individuals or groups."
+    ]
+   ],
+   "p": [
+    "You probably share different things with different people. Your best friend might know who you have a crush on. Your parents know your address and your health history. Your teacher knows your grades. A stranger on the internet should know none of these.",
+    "Online, those lines can blur. A post meant for friends can be screenshotted and shared. A quiz that asks for your pet's name and your birthday might be collecting answers to common security questions. A free app may be paid for by selling information about how you use it.",
+    "Protecting your privacy means deciding, on purpose, what you share, with whom, and for how long."
+   ],
+   "q": "List three things you'd share with close friends but not with the public.",
+   "ex": {
+    "t": "In real life",
+    "x": "Mai posted a photo in her school uniform with her street sign in the background. She only meant to show her new haircut, but anyone could now work out which school she attends and roughly where she lives."
+   }
+  },
+  {
+   "s": 7,
+   "k": "Key word",
+   "h": "Cookies: the trackers you agreed to",
+   "d": "That pop-up asking you to “Accept all cookies” is about much more than biscuits.",
+   "terms": [
+    [
+     "Cookies",
+     "Small text files placed on your device by the sites you visit that collect information about your device and your activity."
+    ]
+   ],
+   "p": [
+    "Have you ever seen a screen asking you to accept cookies? Most people click “Accept” without reading it. Some cookies are helpful: they keep you logged in or remember what is in your shopping basket.",
+    "Others are used for <b>tracking</b>. They record which pages you visit, what you click and how long you stay. Advertising companies can collect this information across many different websites to build a profile of your interests.",
+    "That is why you can look at a pair of shoes on one site and then see ads for the same shoes on social media, in your search results and on a news site. It isn't a coincidence. It's tracking."
+   ],
+   "box": {
+    "t": "Tip 1",
+    "x": "Turn off cookies in your browser settings, or choose “Reject all” or “Necessary only” when a cookie banner appears."
+   },
+   "ex": {
+    "t": "Try this",
+    "x": "Open the settings of the web browser you use most and find the section on cookies or site data. Look at how many websites have stored cookies on your device. Many people find hundreds."
+   }
+  },
+  {
+   "s": 10,
+   "k": "Key words",
+   "h": "Privacy settings and the power to opt out",
+   "d": "Most apps give you more control than you think. You just have to look for it.",
+   "terms": [
+    [
+     "Privacy settings",
+     "Choices a website or app might give you about what information is visible to other users and third parties."
+    ],
+    [
+     "Opt out",
+     "To choose to not participate in something."
+    ]
+   ],
+   "p": [
+    "Inside almost every app is a settings menu, and inside that is usually a section about privacy. This is where you decide who can see your posts, who can message you, whether your location is shared and whether your activity is used for personalised ads.",
+    "Many of these options are switched <b>on</b> by default, which means the app shares the most information unless you change it. Opting out means switching off the features you're not comfortable with.",
+    "It takes a few minutes, but it is one of the most powerful things you can do. Check your settings when you first install an app, and again after big updates, because settings sometimes change."
+   ],
+   "box": {
+    "t": "Tip 2",
+    "x": "Review each app's privacy settings and opt out of any sharing options you're not comfortable with."
+   },
+   "ex": {
+    "t": "In real life",
+    "x": "Many photo apps can save the exact location where each picture was taken. If location sharing is on and you post the photo, others may be able to see where you were. One switch in the settings turns this off."
+   }
+  },
+  {
+   "s": 12,
+   "k": "Key words",
+   "h": "Reading the fine print",
+   "d": "Privacy policies and terms of service are long for a reason, but you can still understand the important parts.",
+   "terms": [
+    [
+     "Privacy policy",
+     "A legal document that an app or website must provide that describes what user information they collect and how they use it."
+    ],
+    [
+     "Terms of service",
+     "A legal document that describes the rules the company and users must obey when they use the app or website."
+    ]
+   ],
+   "p": [
+    "When you tap “I agree”, you are signing a kind of contract. The <b>privacy policy</b> explains what the company collects about you and what it does with it. The <b>terms of service</b> set out the rules: what you can post, what the company can do with your content and what happens if you break the rules.",
+    "These documents are often long and full of legal language. You don't have to read every word, but you can search them for key words like <i>share</i>, <i>third parties</i>, <i>location</i>, <i>advertising</i> and <i>delete</i>.",
+    "If an app wants far more information than it needs to work (for example, a torch app asking for your contacts), that's a warning sign."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "A free flashlight app once asked for access to contacts, location and the microphone. A flashlight only needs the camera light to work. When an app asks for much more than it needs, that is a sign it may be collecting data to sell."
+   }
+  },
+  {
+   "s": 13,
+   "k": "A tool you can use",
+   "h": "Before you sign up, ASK",
+   "d": "Three questions that help you decide whether an app is worth the information it wants.",
+   "li": [
+    "<b>A — Accessed.</b> What will be accessed? Your camera, microphone, contacts, photos or location?",
+    "<b>S — Shared.</b> What will be shared with other people or companies, such as advertisers or partners?",
+    "<b>K — Known.</b> What could be known about me if I use this? Think about what someone could learn by putting all that information together."
+   ],
+   "p": [
+    "Use ASK whenever you download a new app, sign up for a website or take an online quiz. If the answers make you uncomfortable, you can change the settings, choose a different app or decide not to use it at all.",
+    "Protecting your privacy comes down to three habits: turn off unnecessary cookies, check your privacy settings and opt out of what you don't want, and use ASK on privacy policies before you agree."
+   ],
+   "box": {
+    "t": "Tip 3",
+    "x": "Review the privacy policy and terms of service, and use ASK to analyse how using the app will affect your privacy."
+   },
+   "ex": {
+    "t": "Try this",
+    "x": "Pick one app on your phone and use ASK. What does it access? What does it share? What could someone learn about you? Write one change you could make in its settings after answering."
+   }
+  },
+  {
+   "s": 14,
+   "k": "Your turn",
+   "h": "Be an ad detective",
+   "d": "Put the three tips to work on a real situation.",
+   "p": [
+    "In the worksheet at the end of this lesson, you will meet Keet. He saw a pair of shoes he liked, searched for them online and posted a picture to ask his friends what they thought. The next day, ads for those exact shoes followed him everywhere.",
+    "Your job is to work out how the advertisers knew, what Keet could have done differently and how you feel about apps that collect and share information about you.",
+    "For homework, you will sit down with a family member and look at common online activities, like personality quizzes and “free gift” surveys, that quietly collect personal information."
+   ],
+   "ex": {
+    "t": "Remember",
+    "x": "Ads that follow you are not magic. They are the result of cookies, searches, posts and app permissions working together. Every one of those can be limited by the choices you make."
+   }
+  }
+ ],
+ "L3": [
+  {
+   "s": 4,
+   "k": "Warm up",
+   "h": "Good, bad or somewhere in the middle?",
+   "d": "Everyone has a story about social media. Start with yours.",
+   "p": [
+    "Think silently for a moment. How would you describe your experiences with social media, either your own or those of people you know? Has it been mostly good, mostly bad or somewhere in the middle?",
+    "For many teens, the answer is “all of the above”. Social media can help you stay close to friends, discover new ideas, share your creativity and find people who understand you. It can also bring pressure to look perfect, fear of missing out, drama and posts you wish you could take back.",
+    "Both sides are real. This lesson is about getting the good parts while protecting yourself and others from the bad ones."
+   ],
+   "q": "How would you describe your experience with social media? Why?",
+   "ex": {
+    "t": "In real life",
+    "x": "A student shares a video of her dance practice and receives kind comments from friends and relatives abroad. The same week, a classmate posts an unflattering photo of her without asking. Both experiences happen on the same app."
+   }
+  },
+  {
+   "s": 5,
+   "k": "What teens say",
+   "h": "Two sides of the same screen",
+   "d": "In the lesson video, teens share very different views on social media.",
+   "p": [
+    "Some teens describe social media as a lifeline: a way to talk to friends after school, keep up with family abroad or learn from creators they admire. Others talk about the stress of comparing themselves to others, the pressure to post and the way an embarrassing moment can spread in minutes.",
+    "Several of them mention drawbacks they didn't see coming: a joke taken the wrong way, a photo shared without permission or a post from years ago that came back to bite them.",
+    "As you think about their views, notice which ones match your own experience and which ones challenge it."
+   ],
+   "li": [
+    "Which viewpoint in the video do you agree with, and why? Be specific.",
+    "What are some of the drawbacks of social media that the teens brought up?"
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "Many teens say they use social media to stay connected and to be creative, but also report feeling left out when they see photos of events they were not invited to. Noticing both feelings is the first step to using it in a healthy way."
+   }
+  },
+  {
+   "s": 6,
+   "k": "Key word",
+   "h": "Oversharing",
+   "d": "Sometimes the problem isn't what others do to us, but what we share ourselves.",
+   "terms": [
+    [
+     "Oversharing",
+     "When people share something they later regret."
+    ]
+   ],
+   "p": [
+    "Oversharing happens when we post something in the moment, because we are excited, upset, bored or want attention, and later wish we hadn't. It might be a personal secret, an angry rant, a revealing photo or information about where we are.",
+    "Once something is posted, you lose control of it. Friends can screenshot it. Posts can be forwarded far beyond the people you meant to see them. Even “disappearing” messages can be saved.",
+    "A simple habit helps: pause before you post. Ask yourself how you would feel if your teacher, your grandparent or a future employer saw it."
+   ],
+   "q": "Have you ever seen someone overshare online? What happened next?",
+   "ex": {
+    "t": "Pause before you post",
+    "x": "Ask yourself: Is it true? Is it kind? Would I be OK if everyone saw it, including my family and teachers? Will I still be happy with it in a year? If any answer is no, wait."
+   }
+  },
+  {
+   "s": 7,
+   "k": "Key word",
+   "h": "Your digital footprint",
+   "d": "Every post, like, comment and tag leaves a trail, and not all of it is made by you.",
+   "terms": [
+    [
+     "Digital footprint",
+     "All the information online about a person, either posted by that person or others, intentionally or unintentionally."
+    ]
+   ],
+   "p": [
+    "Your digital footprint includes the things you post on purpose: photos, videos, comments. It also includes things you might not think about: what you like, who you follow, the groups you join and the information apps collect in the background.",
+    "Importantly, other people add to your footprint too. A friend tags you in a party photo. A classmate shares a screenshot of your message. A relative posts your school picture. You didn't post any of it, but it still becomes part of how the world sees you.",
+    "Your footprint can be positive. It can show your talents, your kindness and the causes you care about. The goal isn't to disappear from the internet, but to leave a footprint you are proud of."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "Some universities and employers look at applicants' public profiles. A thoughtful post about a volunteer project can help. An old cruel joke can hurt. Your footprint today can open doors or close them years from now."
+   }
+  },
+  {
+   "s": 8,
+   "k": "Think it through",
+   "h": "The Rings of Responsibility",
+   "d": "When you use social media, your actions ripple outwards.",
+   "p": [
+    "Picture three circles, one inside the other. In the centre is <b>you</b>. The middle ring is the people around you, your <b>friends, family and classmates</b>. The outer ring is your wider <b>community</b>: your school, your city and everyone online.",
+    "<b>Responsibility to yourself</b> means protecting your own digital footprint, your reputation and your well-being. That includes thinking before you post and taking breaks when you need them.",
+    "<b>Responsibility to others</b> means caring about their footprints too: asking before you post a photo of someone, not sharing private messages and not piling on when someone is being mocked.",
+    "<b>Responsibility to your community</b> means helping to make online spaces kinder and more truthful for everyone."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "After a class trip, Tom wants to post a group photo. Before posting, he sends it to the group chat and asks, “Anyone mind if I share this?” One friend asks him to crop her out, so he does. That is responsibility to others in action."
+   }
+  },
+  {
+   "s": 9,
+   "k": "Reflect",
+   "h": "What do you owe yourself, and others?",
+   "d": "Two questions to think about before you complete the handout.",
+   "li": [
+    "What responsibilities do you have to <b>yourself</b> when you use social media? How can you be responsible for your own digital footprint?",
+    "What responsibilities do you have to <b>others</b> when you use social media? How can you be responsible for other people's digital footprints?"
+   ],
+   "p": [
+    "In class, you shared your ideas in a circle, one minute each. Now you will write your own answers in the handout at the end of this lesson.",
+    "Be specific. Instead of “be careful online”, write what being careful actually looks like: “I ask friends before I post a photo of them” or “I don't post when I'm angry”."
+   ],
+   "box": {
+    "t": "Exit ticket",
+    "x": "Write down one example you would like to use in your own life around being responsible for your own digital footprint, or the footprints of others."
+   },
+   "ex": {
+    "t": "Examples to borrow",
+    "x": "“I set my account to private.” “I always ask before tagging someone.” “I don't post when I'm angry.” “I report posts that embarrass other people.” “I think about who could see my post before I share it.”"
+   }
+  }
+ ],
+ "L4": [
+  {
+   "s": 4,
+   "k": "Key word",
+   "h": "Sharing yourself with someone",
+   "d": "Being open with people we trust is part of every close relationship. But online, it carries extra risks.",
+   "terms": [
+    [
+     "Self-disclosure",
+     "Sharing private or personal thoughts and feelings with someone."
+    ]
+   ],
+   "p": [
+    "When we tell a friend how we really feel, admit a worry or share a secret, we are practising self-disclosure. It builds trust and closeness. It's how friendships and relationships grow.",
+    "Online, self-disclosure can feel easier. It's late, you're texting, and it feels private. But anything shared digitally can be saved, screenshotted and forwarded. A message meant for one person can reach many.",
+    "This doesn't mean you should never share personal things. It means thinking carefully about <i>what</i> you share, <i>how</i> you share it and <i>who</i> you are sharing it with."
+   ],
+   "q": "What are the benefits of sharing personal thoughts with someone you trust? What are the risks when it happens online?",
+   "ex": {
+    "t": "In real life",
+    "x": "Two friends message every night about school, family and worries. Over time they share more personal things, which brings them closer. Sharing slowly, and only as trust grows, is a healthy way to self-disclose."
+   }
+  },
+  {
+   "s": 5,
+   "k": "Key word",
+   "h": "Understanding sexting",
+   "d": "A serious topic, discussed respectfully and honestly.",
+   "terms": [
+    [
+     "Sexting",
+     "Digital sharing of intimate images or videos with another person."
+    ]
+   ],
+   "p": [
+    "Sexting means sending intimate (private and revealing) images or videos to someone. Teens in the lesson video talked about why it sometimes happens: pressure from a partner, wanting to seem mature, wanting to feel accepted or believing it will stay private.",
+    "They also talked about the risks. Images can be shared without permission, used to embarrass or threaten someone, or spread across a whole school in minutes. Once an image is out, it is almost impossible to get back. For people under 18, creating or sharing these images can also have serious legal consequences.",
+    "Talking about this openly isn't about blaming anyone. It's about knowing the risks, knowing your rights and knowing what to do."
+   ],
+   "ex": {
+    "t": "Know the facts",
+    "x": "In many countries, creating, sending or keeping intimate images of anyone under 18 is against the law, even if the people involved are the same age and agreed. Schools also treat it as a serious safeguarding issue."
+   }
+  },
+  {
+   "s": 6,
+   "k": "Before we discuss",
+   "h": "Respectful discussion norms",
+   "d": "Some conversations need extra care. These four agreements keep everyone safe.",
+   "li": [
+    "<b>Speak your truth.</b> Share your own views and experiences honestly.",
+    "<b>Respect others' viewpoints.</b> People may see things differently, and that's OK.",
+    "<b>Don't interrupt.</b> Let people finish their thoughts.",
+    "<b>Disagree respectfully.</b> Challenge ideas, not people."
+   ],
+   "p": [
+    "These norms apply in class, and they are a good guide for difficult conversations online too."
+   ],
+   "ex": {
+    "t": "Why norms matter",
+    "x": "When a topic is personal, people only share if they feel safe. Norms make sure no one is laughed at, interrupted or judged for their honest opinion, so the class can learn from each other."
+   }
+  },
+  {
+   "s": 8,
+   "k": "Key word",
+   "h": "Trust your red flag feelings",
+   "d": "That uneasy feeling in your stomach is information. Listen to it.",
+   "terms": [
+    [
+     "Red flag feeling",
+     "When something happens on digital media that makes you feel uncomfortable, worried, sad or anxious."
+    ]
+   ],
+   "p": [
+    "Sometimes a message, a request or a conversation online makes you feel uneasy, even if you can't explain why. Maybe someone is pushing you to share something you don't want to. Maybe a joke goes too far. Maybe a conversation suddenly feels different.",
+    "That feeling is a <b>red flag</b>. It is your brain telling you something isn't right. You don't need a perfect reason to say no, slow down or step away.",
+    "Red flag feelings are a signal to pause and think about your options, not to panic. The next page gives you a step-by-step way to do exactly that."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "Someone you met in a game starts asking which school you go to and wants to move the chat to a private app. You feel uneasy. That feeling is a red flag, and it is a good reason to stop replying and tell an adult you trust."
+   }
+  },
+  {
+   "s": 9,
+   "k": "A thinking routine",
+   "h": "Feelings & Options",
+   "d": "Four steps for working through a tricky situation, online or offline.",
+   "li": [
+    "<b>Identify.</b> Who is involved? What dilemma or challenge are they facing?",
+    "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?",
+    "<b>Imagine.</b> Come up with as many ways to handle it as you can. There's no one right answer. Then choose the option that might lead to the most positive outcome, where most people feel good or taken care of.",
+    "<b>Say.</b> Think about the option you chose. What could the people involved actually say?"
+   ],
+   "p": [
+    "In the worksheet at the end of this lesson, you will use these steps to help Alyssa, a 16-year-old whose boyfriend starts a late-night text conversation that gives her a red flag feeling."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "If a friend is pressured to send a photo, the Imagine step might list options such as: say no clearly, change the subject, block the person, talk to a trusted adult, or ask a friend for help. Choosing the option where most people end up safe is the goal."
+   }
+  },
+  {
+   "s": 11,
+   "k": "Remember",
+   "h": "It is never OK to…",
+   "d": "Some things are always wrong, no matter the situation.",
+   "li": [
+    "<b>Pressure someone</b> into doing something they're not comfortable with, like sexting.",
+    "<b>Feel pressured to sext</b> because someone is harassing or even blackmailing you. If this happens, block the contact, tell a trusted adult and contact local law enforcement or a crisis line.",
+    "<b>Share or forward</b> a sext that someone has sent to you. Your actions could embarrass, humiliate and devastate someone."
+   ],
+   "box": {
+    "t": "If something goes wrong",
+    "x": "It is never too late to get help. Talk to a parent, a teacher, the school counsellor or another adult you trust. You won't be the first person they've helped, and you don't have to handle it alone."
+   },
+   "ex": {
+    "t": "Where to get help",
+    "x": "A parent or carer, your homeroom teacher, the school counsellor or another trusted adult. If someone threatens you online, save the messages as evidence, block the account and report it."
+   }
+  }
+ ],
+ "L5": [
+  {
+   "s": 4,
+   "k": "Look closely",
+   "h": "Reading a work of art",
+   "d": "Start by looking at the artwork “Internetic” by James Joyce.",
+   "li": [
+    "What do you see?",
+    "What do you think about what you see?",
+    "What does the artwork make you wonder?"
+   ],
+   "p": [
+    "Take a full minute to look before you answer. Notice the shapes, colours, figures and any symbols. Artists often use images to show big ideas, such as how technology connects us, divides us or changes the way we see each other.",
+    "There's no wrong answer when you respond to art. Your first reaction tells you something about your own experience of the internet."
+   ],
+   "ex": {
+    "t": "How to look at art",
+    "x": "Start with what you can actually see before you decide what it means. Describe colours, people, objects and where your eye goes first. Then explain what you think it is about, and finally list the questions it raises."
+   }
+  },
+  {
+   "s": 5,
+   "k": "Key word",
+   "h": "What is hate speech?",
+   "d": "Words that attack people for who they are.",
+   "terms": [
+    [
+     "Hate speech",
+     "An attack using any form of communication targeting a person or people because of a group they belong to: race, gender, religion, ability, sexual orientation, etc."
+    ]
+   ],
+   "p": [
+    "Hate speech is different from a disagreement or an insult. It targets someone because of a group they belong to, a part of their identity they can't or shouldn't have to change.",
+    "Online, hate speech can take many forms: comments, memes, videos, usernames, “jokes” and even likes and shares that spread hateful content further. Because it spreads quickly and reaches many people, it can make whole groups feel unsafe, unwelcome or afraid.",
+    "Even when it's presented as “just a joke”, hate speech causes real harm to real people."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "A comment saying “your argument makes no sense” is a disagreement. A comment attacking someone because of their religion or skin colour is hate speech. The difference is whether a person is being targeted for who they are."
+   }
+  },
+  {
+   "s": 6,
+   "k": "Key word",
+   "h": "Behind the mask",
+   "d": "Why do people say things online they would never say face to face?",
+   "terms": [
+    [
+     "Anonymous",
+     "Without a name or other information that identifies a person."
+    ]
+   ],
+   "p": [
+    "Many apps let people post without showing their real name or face. Being anonymous can be positive: it can protect people who are sharing something personal or speaking up about something dangerous.",
+    "But anonymity can also make some people feel that the normal rules don't apply. When nobody knows who you are, it can be easier to be cruel, to pile on or to post hateful content without thinking about the person on the other side of the screen.",
+    "Remember: anonymous doesn't mean invisible. Platforms keep records, and the harm caused is just as real."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "On an anonymous question app, a student receives hurtful messages about how she looks. She has no idea who sent them, which makes it harder to know who to trust at school. Anonymity can make harm feel bigger, not smaller."
+   }
+  },
+  {
+   "s": 7,
+   "k": "Look again",
+   "h": "Same picture, new title",
+   "d": "Now imagine the artwork is called “Online Hate Speech”.",
+   "li": [
+    "What do you see now?",
+    "What do you think about what you see?",
+    "What does the artwork make you wonder now?"
+   ],
+   "p": [
+    "Notice how a new title changes what you notice. Images that seemed to be about connection might now look like division. Figures that seemed busy might now look targeted or isolated.",
+    "This is a reminder that context changes meaning, online as well as in art. A meme or comment that seems harmless to one person can feel very different to someone it's aimed at."
+   ],
+   "ex": {
+    "t": "Try this",
+    "x": "Think of a meme or video you saw recently. How might it feel to someone from the group it mentions? Looking at content from another person's point of view is one of the best ways to spot harm."
+   }
+  },
+  {
+   "s": 9,
+   "k": "Digital dilemma",
+   "h": "The hurtful meme",
+   "d": "What would you do if a friend you respect liked something hateful?",
+   "p": [
+    "Maya saw that one of her friends, Luke, had “liked” a meme. It showed a picture of diamonds next to a picture of immigration officials, with the caption: “Mexicans are worried about the wrong ICE right now.”",
+    "Maya felt uneasy straight away. There were many Mexican students at her school, including Maya herself. Many were U.S. citizens, but some were not. The meme hit close to home, and everyone could see that Luke had liked it.",
+    "Luke was their class president, elected to represent all of them. Maya also considered him one of her close friends. What should she do?"
+   ],
+   "q": "Which part of this situation is hate speech? Why might it be hard for Maya to respond?",
+   "ex": {
+    "t": "Think it through",
+    "x": "A like may seem small, but it tells others that you approve, and it can push the post to more people. Maya has to think about her feelings, her friendship with Luke, and the other students who might be hurt."
+   }
+  },
+  {
+   "s": 10,
+   "k": "Digital dilemma",
+   "h": "The fake account",
+   "d": "When a friend is targeted, what does it mean to stand with them?",
+   "p": [
+    "John and Cat had been close friends since elementary school. One day, Cat found a private Instagram account with John's picture on the profile. Cat already followed John's real account, and she immediately suspected this one wasn't his.",
+    "She requested to follow it. Once she was approved, she saw a series of memes using pictures of John with anti-gay captions. Several classmates had joined in, posting hurtful comments about him.",
+    "Cat now knows something John might not. She also knows that some of their classmates are involved. What are her options?"
+   ],
+   "q": "Who is involved here, and what might each person be feeling?",
+   "ex": {
+    "t": "Think it through",
+    "x": "Cat could tell John privately, report the account, collect screenshots, talk to a trusted adult, or message the classmates who joined in. Each option has risks and benefits. Which one keeps John safest?"
+   }
+  },
+  {
+   "s": 11,
+   "k": "A thinking routine",
+   "h": "Working through it: Feelings & Options",
+   "d": "Use the same four steps from Lesson 4 to find the best way to respond.",
+   "li": [
+    "<b>Identify.</b> Who are the different people involved? What dilemma or challenge are they facing?",
+    "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?",
+    "<b>Imagine.</b> List as many ways to handle the situation as you can. Then choose the option that might lead to the most positive outcome.",
+    "<b>Say.</b> What could the people involved say? Be as specific as possible."
+   ],
+   "p": [
+    "You will use these steps for both dilemmas in the worksheets at the end of this lesson."
+   ],
+   "ex": {
+    "t": "Remember",
+    "x": "There is rarely one perfect answer. The Feelings & Options steps help you slow down, think about everyone involved and choose a response you can be proud of."
+   }
+  },
+  {
+   "s": 13,
+   "k": "Key word",
+   "h": "When it becomes bullying",
+   "d": "Hate speech and cyberbullying often overlap.",
+   "terms": [
+    [
+     "Cyberbullying",
+     "Using digital devices, sites and apps to intimidate, harm and upset someone."
+    ]
+   ],
+   "p": [
+    "Cyberbullying is repeated, deliberate behaviour meant to hurt someone online: mean messages, embarrassing photos, fake accounts, exclusion from group chats or spreading rumours.",
+    "When cyberbullying targets someone because of their race, religion, gender, ability or sexual orientation, it is also hate speech. The fake account aimed at John is an example of both.",
+    "People who are cyberbullied often feel alone. Knowing that even one person is on their side can make a huge difference."
+   ],
+   "ex": {
+    "t": "In real life",
+    "x": "A student is removed from a class group chat and then mocked in a new chat made without her. That is cyberbullying. If the jokes are about her race or religion, it is hate speech as well."
+   }
+  },
+  {
+   "s": 14,
+   "k": "Take action",
+   "h": "Be an upstander",
+   "d": "A bystander sees harm and does nothing. An upstander does something about it.",
+   "li": [
+    "<b>Confront the perpetrator.</b> Say something, if it is safe to do so.",
+    "<b>Reach out</b> to the person being targeted to support them.",
+    "<b>Tell a trusted adult</b> about the situation.",
+    "<b>Report or flag</b> the post to the website or app.",
+    "<b>Raise awareness</b> about hate speech at school or in your community."
+   ],
+   "p": [
+    "You don't have to do all of these, and you don't have to be brave in public. A private message saying “That wasn't OK, I'm here for you” is being an upstander too."
+   ],
+   "box": {
+    "t": "Your turn",
+    "x": "At the end of this lesson you will work through both dilemmas, then make an upstander plan with your family."
+   },
+   "ex": {
+    "t": "You can start small",
+    "x": "Send the person a kind message, refuse to like or share the post, and report it. Small actions from many people change what is seen as normal online."
+   }
+  }
+ ]
 };
 
 </script>
@@ -1359,12 +1867,13 @@ L5: [
         <button type="button" class="btn mt" data-turn="1">Start reading &rsaquo;</button></div></div>`;
     }
     if (pg.type === "read") {
-      const r = pg.r, flip = i % 2 === 0 ? "flip" : "";
+      const r = pg.r;
       return `${run}<header class="mag-head"><div class="kicker">${esc(r.k || "")}</div><h2 class="mag-h">${esc(r.h)}</h2>${r.d ? `<p class="deck">${esc(r.d)}</p>` : ""}</header>
-        <div class="mag ${flip}"><div class="mag-side">${slideBox(l, r.s)}${termsHTML(r.terms)}</div><div class="mag-text">${(r.p || []).map((x, j) => `<p class="${j === 0 ? "drop" : ""}">${rich(x)}</p>`).join("")}
+        <div class="mag-cols">${slideBox(l, r.s)}${termsHTML(r.terms)}${(r.p || []).map((x, j) => `<p class="${j === 0 ? "drop" : ""}">${rich(x)}</p>`).join("")}
         ${r.li ? `<ul class="mag-list">${r.li.map(x => `<li>${rich(x)}</li>`).join("")}</ul>` : ""}
+        ${r.ex ? `<aside class="mag-ex"><b>${esc(r.ex.t)}</b><p>${rich(r.ex.x)}</p></aside>` : ""}
         ${r.box ? `<aside class="mag-box"><b>${esc(r.box.t)}</b><p>${rich(r.box.x)}</p></aside>` : ""}
-        ${r.q ? `<div class="think"><span>Stop and think</span><p>${rich(r.q)}</p></div>` : ""}</div></div>`;
+        ${r.q ? `<div class="think"><span>Stop and think</span><p>${rich(r.q)}</p></div>` : ""}</div>`;
     }
     if (pg.type === "review") {
       const firstTask = B.pages.findIndex(x => x.type === "task");
