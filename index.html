@@ -384,6 +384,23 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 .invite-chip { display: inline-block; background: var(--gold-bg); border: 1px solid #e6d3a3; color: var(--amber); padding: 4px 10px; border-radius: 3px; font-size: 13.5px; margin-top: 16px; }
 .linkbox { font-size: 12.5px; padding: 7px 9px; min-width: 300px; }
 
+/* QR codes */
+.qr-box { display: grid; place-items: center; } .qr-box svg { width: min(340px, 70vw); height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.qr-present { position: fixed; inset: 0; z-index: 950; background: #141a26; color: #fff; display: grid; place-items: center; padding: 4vh 4vw; animation: fade .2s ease both; }
+.qr-present-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5vw; align-items: center; max-width: 1400px; }
+.qr-present-code svg { width: min(78vh, 52vw); height: auto; border-radius: 10px; display: block; }
+.qr-present h1 { color: #fff; font-size: clamp(40px, 6vw, 96px); margin: 8px 0 12px; } .qr-present p { color: #c9d1de; font-size: clamp(16px, 1.6vw, 24px); }
+.qr-present .btn { margin-top: 20px; background: #fff; color: var(--ink); border-color: #fff; }
+.qr-print { display: none; }
+@media print {
+  html, body.printing-qr { background: #fff !important; }
+  body.printing-qr > *:not(.qr-print) { display: none !important; }
+  body.printing-qr .qr-print { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10mm; }
+  .qr-card { border: 1px dashed #999; border-radius: 4mm; padding: 8mm; text-align: center; break-inside: avoid; font-family: Arial, sans-serif; }
+  .qr-card-code svg { width: 62mm; height: 62mm; } .qr-card h2 { font-size: 20pt; margin: 4mm 0 1mm; } .qr-card p { margin: 1mm 0; font-size: 10pt; color: #333; } .qr-card .qr-steps { font-size: 9pt; color: #666; }
+}
+@media (max-width: 860px) { .qr-present-in { grid-template-columns: 1fr; text-align: center; } .qr-present-code svg { width: 80vw; } }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -394,7 +411,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 10 · invite links</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 11 · QR codes</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1404,6 +1421,125 @@ window.BOOK = {
 };
 
 </script>
+  <script>/* qr.js */
+/* Small QR code generator (byte mode, error correction level M, versions 1–25).
+   Written for this site so invite links never leave the page. Draws to SVG. */
+window.QR = (function () {
+  "use strict";
+  // [ecc codewords per block, blocks] for level M, versions 1..25
+  const ECC_M = [null, [10, 1], [16, 1], [26, 1], [18, 2], [24, 2], [16, 4], [18, 4], [22, 4], [22, 5], [26, 5], [30, 5], [22, 8], [22, 9], [24, 9], [24, 10], [28, 10], [28, 11], [26, 13], [26, 14], [26, 16], [26, 17], [28, 17], [28, 18], [28, 20], [28, 21]];
+  const ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90], [6, 28, 50, 72, 94], [6, 26, 50, 74, 98], [6, 30, 54, 78, 102], [6, 28, 54, 80, 106], [6, 32, 58, 84, 110]];
+
+  function rawModules(v) {
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  const dataCodewords = v => Math.floor(rawModules(v) / 8) - ECC_M[v][0] * ECC_M[v][1];
+
+  // GF(256) arithmetic
+  function mul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; }
+  function rsDivisor(deg) {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1;
+    for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = mul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = mul(root, 2); }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    const r = new Array(div.length).fill(0);
+    data.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); });
+    return r;
+  }
+
+  function encode(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    let v = 1;
+    for (; v <= 25; v++) { const cc = v < 10 ? 8 : 16; if (4 + cc + bytes.length * 8 <= dataCodewords(v) * 8) break; }
+    if (v > 25) throw new Error("Text too long for QR code");
+    const cap = dataCodewords(v) * 8, bits = [];
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap - bits.length)); put(0, (8 - bits.length % 8) % 8);
+    for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+    const data = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
+    // split into blocks, add ECC, interleave
+    const [eccLen, nBlocks] = ECC_M[v], raw = Math.floor(rawModules(v) / 8), nShort = nBlocks - raw % nBlocks, shortLen = Math.floor(raw / nBlocks);
+    const div = rsDivisor(eccLen), blocks = [];
+    for (let i = 0, k = 0; i < nBlocks; i++) {
+      const dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1)); k += dat.length;
+      const ecc = rsRemainder(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc));
+    }
+    const all = [];
+    for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - eccLen || j >= nShort) all.push(b[i]); });
+
+    const size = v * 4 + 17, M = [], F = [];
+    for (let i = 0; i < size; i++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+    const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4); } };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const al = ALIGN[v], na = al.length;
+    for (let i = 0; i < na; i++) for (let j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const drawFormat = mask => {
+      const d = (0 << 3) | mask; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) !== 0;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(i));
+      set(8, 7, bit(6)); set(8, 8, bit(7)); set(7, 8, bit(8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(i));
+      set(8, size - 8, true);
+    };
+    drawFormat(0);
+    if (v >= 7) {
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++) { const bt = ((b >>> i) & 1) !== 0, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, bt); set(c, a, bt); }
+    }
+    // data
+    let i = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+        const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+        if (!F[y][x] && i < all.length * 8) { M[y][x] = ((all[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; i++; }
+      }
+    }
+    const maskFn = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+    const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && maskFn[m](x, y)) M[y][x] = !M[y][x]; };
+    const penalty = () => {
+      let p = 0;
+      const lines = [];
+      for (let y = 0; y < size; y++) { lines.push(M[y]); lines.push(M.map(r => r[y])); }
+      lines.forEach(line => {
+        let run = 1;
+        for (let k = 1; k <= size; k++) { if (k < size && line[k] === line[k - 1]) run++; else { if (run >= 5) p += run - 2; run = 1; } }
+        const s = line.map(b => b ? 1 : 0).join("");
+        p += 40 * ((s.match(/(?=10111010000|00001011101)/g) || []).length);
+      });
+      for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+      let dark = 0; M.forEach(r => r.forEach(b => { if (b) dark++; }));
+      p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+      return p;
+    };
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) { applyMask(m); drawFormat(m); const pp = penalty(); if (pp < bestP) { bestP = pp; best = m; } applyMask(m); }
+    applyMask(best); drawFormat(best);
+    return M;
+  }
+
+  function svg(text, opts) {
+    const o = Object.assign({ px: 8, border: 4, dark: "#141a26", light: "#ffffff" }, opts || {});
+    const M = encode(text), n = M.length, full = n + o.border * 2; let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (M[y][x]) d += `M${x + o.border},${y + o.border}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${full} ${full}" width="${full * o.px}" height="${full * o.px}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${o.light}"/><path d="${d}" fill="${o.dark}"/></svg>`;
+  }
+  return { encode, svg };
+})();
+
+</script>
   <script>/* app.js */
 /* Digital Citizenship · Grade 8 — website logic */
 (function () {
@@ -2409,14 +2545,57 @@ window.BOOK = {
         <td>${i ? `<input class="input mono linkbox" readonly value="${esc(url(g))}">` : `<span class="muted">No link yet</span>`}</td>
         <td>${i ? (i.active ? `<span class="status done">On</span>` : `<span class="status ret">Off</span>`) : `<span class="status lock">—</span>`}</td>
         <td>${i ? (+i.uses || 0) : "—"}</td>
-        <td><div class="row" style="flex-wrap:nowrap">${i ? `<button class="btn line sm" data-copy="${esc(g)}">Copy</button>` : ""}<button class="btn ${i ? "line" : ""} sm" data-new="${esc(g)}">${i ? "New link" : "Create link"}</button>${i ? `<button class="btn line sm" data-tog="${esc(g)}">${i.active ? "Turn off" : "Turn on"}</button>` : ""}</div></td></tr>`; }).join("")}
+        <td><div class="row" style="flex-wrap:nowrap">${i ? `<button class="btn line sm" data-copy="${esc(g)}">Copy</button><button class="btn line sm" data-qr="${esc(g)}"${i.active ? "" : " disabled title='Turn the link on first'"}>QR code</button>` : ""}<button class="btn ${i ? "line" : ""} sm" data-new="${esc(g)}">${i ? "New link" : "Create link"}</button>${i ? `<button class="btn line sm" data-tog="${esc(g)}">${i.active ? "Turn off" : "Turn on"}</button>` : ""}</div></td></tr>`; }).join("")}
       </table></div>
-      <div class="row mt"><button class="btn sm" id="mkAll">Create links for all classes without one</button></div>`;
+      <div class="row mt"><button class="btn sm" id="mkAll">Create links for all classes without one</button><button class="btn line sm" id="qrAll">Print all QR codes</button></div>`;
     const act = async (op, group) => { const r = await adminApi("adminAction", { op, group }); d.invites = r.invites; paneLinks(); };
     $("#pane").querySelectorAll("[data-copy]").forEach(b => b.onclick = () => { const v = url(b.dataset.copy); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast("Link copied. Paste it into your class chat or Google Classroom.")).catch(() => { const box = b.closest("tr").querySelector(".linkbox"); box.select(); toast("Press Cmd+C (or Ctrl+C) to copy."); }); });
     $("#pane").querySelectorAll("[data-new]").forEach(b => b.onclick = async () => { const g = b.dataset.new; if (inv[g] && !(await confirmBox(`New link for ${g}?`, "The old link stops working straight away. Students who used it must open the new link before they can sign in again.", "Make new link", true))) return; try { await act("inviteNew", g); toast(`New link ready for ${g}.`); } catch (e) { toast(e.message); } });
     $("#pane").querySelectorAll("[data-tog]").forEach(b => b.onclick = async () => { const g = b.dataset.tog, on = inv[g].active; if (on && !(await confirmBox(`Turn off the ${g} link?`, "Nobody can sign up or sign in with it until you turn it back on. Students already on a page are signed out the next time it reloads.", "Turn off", true))) return; try { await act(on ? "inviteOff" : "inviteOn", g); } catch (e) { toast(e.message); } });
+    $("#pane").querySelectorAll("[data-qr]").forEach(b => b.onclick = () => showQR(b.dataset.qr, url(b.dataset.qr)));
+    $("#qrAll").onclick = () => printQRs(d.classes.filter(g => inv[g] && inv[g].active).map(g => [g, url(g)]));
     $("#mkAll").onclick = async () => { try { for (const g of d.classes) if (!inv[g] && g !== "Public") { const r = await adminApi("adminAction", { op: "inviteNew", group: g }); d.invites = r.invites; Object.assign(inv, r.invites); } paneLinks(); toast("Links created."); } catch (e) { toast(e.message); } };
+  }
+  /* ---------- QR codes for invite links (made on this page, nothing sent elsewhere) ---------- */
+  const qrName = g => g === "Public" ? "General public" : "Class " + g;
+  function qrPNG(svgText, name) {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas"), pad = 60, w = 1000; c.width = w; c.height = w + 150;
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingEnabled = false; x.drawImage(img, pad, pad, w - pad * 2, w - pad * 2);
+      x.fillStyle = "#141a26"; x.textAlign = "center"; x.font = "bold 54px Georgia, serif"; x.fillText(qrName(name), w / 2, w + 40);
+      x.font = "28px Arial, sans-serif"; x.fillStyle = "#4a5263"; x.fillText("Digital Citizenship · Grade 8 · " + T, w / 2, w + 95);
+      c.toBlob(bl => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = `${name}-invite-QR.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }, "image/png");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText);
+  }
+  function showQR(g, link) {
+    const svgText = QR.svg(link, { px: 10 });
+    const m = modal(`<div class="row between"><div><div class="kicker">Invite QR code</div><h2>${esc(qrName(g))}</h2></div><button class="btn line sm" data-x>Close</button></div>
+      <div class="qr-box mt">${svgText}</div><p class="small muted center mono" style="word-break:break-all">${esc(link)}</p>
+      <p class="small center" style="color:var(--ink-2)">Students open the camera on their phone or iPad, point it at the code and tap the link that appears.</p>
+      <div class="row right mt"><button class="btn line" data-dl>Download PNG</button><button class="btn line" data-pr>Print</button><button class="btn" data-show>Show on the projector</button></div>`);
+    m.el.querySelector("[data-x]").onclick = m.close;
+    m.el.querySelector("[data-dl]").onclick = () => qrPNG(svgText, g);
+    m.el.querySelector("[data-pr]").onclick = () => printQRs([[g, link]]);
+    m.el.querySelector("[data-show]").onclick = () => {
+      const o = document.createElement("div"); o.className = "qr-present";
+      o.innerHTML = `<div class="qr-present-in"><div class="qr-present-code">${svgText}</div><div><div class="kicker" style="color:#d9b45a">Scan to join</div><h1>${esc(qrName(g))}</h1><p>Digital Citizenship · Grade 8 · ${esc(T)}</p><p class="small">Open your camera, point it at the code, then tap the link.</p><button class="btn" data-close>Close</button></div></div>`;
+      document.body.appendChild(o); const close = () => o.remove();
+      o.querySelector("[data-close]").onclick = close; o.addEventListener("click", e => { if (e.target === o) close(); });
+      const d = document.documentElement; if (d.requestFullscreen) d.requestFullscreen().catch(() => { });
+      document.addEventListener("fullscreenchange", function h() { if (!document.fullscreenElement) { close(); document.removeEventListener("fullscreenchange", h); } });
+    };
+  }
+  function printQRs(list) {
+    if (!list.length) return toast("Create and turn on some links first.");
+    document.querySelectorAll(".qr-print").forEach(x => x.remove());
+    const box = document.createElement("div"); box.className = "qr-print";
+    box.innerHTML = list.map(([g, link]) => `<div class="qr-card"><div class="qr-card-code">${QR.svg(link, { px: 6 })}</div><h2>${esc(qrName(g))}</h2><p>Digital Citizenship · Grade 8 · ${esc(T)}</p><p class="qr-steps">Open your camera · point it at the code · tap the link</p></div>`).join("");
+    document.body.appendChild(box); document.body.classList.add("printing-qr");
+    const done = () => { document.body.classList.remove("printing-qr"); box.remove(); window.removeEventListener("afterprint", done); };
+    window.addEventListener("afterprint", done); setTimeout(() => window.print(), 100);
   }
   function paneFocus(viol) {
     $("#pane").innerHTML = viol.length ? `<p class="small muted">Each time a student leaves a lesson or task page, switches tabs, exits full screen or tries developer tools. Newest first.</p><div class="tbl-wrap mt"><table class="tbl"><tr><th>When</th><th>Class</th><th>Student</th><th>Page</th><th>What happened</th><th>Warning</th></tr>${viol.slice().reverse().slice(0, 500).map(v => `<tr><td class="small">${esc(fmt(v.at))}</td><td>${esc(v.cls)}</td><td><b>${esc(v.name)}</b></td><td class="small">${esc(v.page)}</td><td class="small">${esc(v.reason)}</td><td>${esc(v.n)}</td></tr>`).join("")}</table></div>` : `<p class="muted">No warnings recorded.</p>`;
