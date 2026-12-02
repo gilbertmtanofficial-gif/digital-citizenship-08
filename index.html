@@ -209,6 +209,11 @@ body.focus input, body.focus textarea { -webkit-user-select: text; user-select: 
   .grid-q td.c { width: 52px; }
 }
 
+/* teacher's student view */
+.previewbar { position: fixed; left: 16px; bottom: 16px; z-index: 850; background: var(--gold); color: #fff; font-size: 13.5px; padding: 8px 14px; border-radius: 4px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.18); max-width: calc(100% - 32px); }
+.previewbar a { color: #fff; font-weight: 700; }
+.choices label > span { line-height: 1.4; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -220,6 +225,7 @@ body.focus input, body.focus textarea { -webkit-user-select: text; user-select: 
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
   <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use.</div></footer>
+  <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
   <script>/* config.js */
@@ -530,6 +536,7 @@ window.LESSONS = [
   const lastName = n => { const p = String(n).trim().split(/\s+/); return p[p.length - 1]; };
 
   async function api(action, data) {
+    if (S.preview && PREVIEW_ACTIONS.includes(action)) return previewApi(action, data || {});
     if (!C.API_URL || /PASTE/.test(C.API_URL)) throw new Error(`This website isn't connected to its database yet. ${T} needs to add the Web App URL in the settings.`);
     let res;
     try { res = await fetch(C.API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action }, data || {})), credentials: "omit", referrerPolicy: "no-referrer" }); }
@@ -537,6 +544,91 @@ window.LESSONS = [
     let j; try { j = await res.json(); } catch (e) { throw new Error("The server sent an unexpected reply. Please try again."); }
     if (!j.ok) { const e = new Error(j.error || "Something went wrong."); e.auth = /log in again/i.test(j.error || ""); throw e; }
     return j;
+  }
+
+  /* ================= STUDENT VIEW (teacher preview — nothing is saved) ================= */
+  const PREVIEW_TOPICS = [
+  { id: "T01", lesson: "Lesson 1", title: "Addictive design vs. humane design", hint: "What is the difference? Give an example of each from an app you know." },
+  { id: "T02", lesson: "Lesson 1", title: "Feedback loops", hint: "What is a feedback loop, and how do apps use likes and notifications to hook us?" },
+  { id: "T03", lesson: "Lesson 1", title: "Building healthy media habits", hint: "What is a habit? Share rules that help you balance media with sleep and other activities." },
+  { id: "T04", lesson: "Lesson 1", title: "Media balance and sleep", hint: "Why does device use at bedtime matter, and what can families do about it?" },
+  { id: "T05", lesson: "Lesson 2", title: "Cookies and targeted ads", hint: "What are cookies, and how do advertisers use them to show you ads?" },
+  { id: "T06", lesson: "Lesson 2", title: "Privacy settings and opting out", hint: "What are privacy settings? What does it mean to opt out, and why would you?" },
+  { id: "T07", lesson: "Lesson 2", title: "Privacy policies and terms of service (ASK)", hint: "What are they, and how does ASK (Accessed, Shared, Known) help you decide about an app?" },
+  { id: "T08", lesson: "Lesson 2", title: "Protecting your privacy online", hint: "Explain at least three things you can do to protect your personal information." },
+  { id: "T09", lesson: "Lesson 3", title: "Your digital footprint", hint: "What is a digital footprint? How is it created by you and by others?" },
+  { id: "T10", lesson: "Lesson 3", title: "Oversharing", hint: "What is oversharing? Give an example and explain how to avoid it." },
+  { id: "T11", lesson: "Lesson 3", title: "The Rings of Responsibility", hint: "What responsibilities do you have to yourself and to others on social media?" },
+  { id: "T12", lesson: "Lesson 3", title: "Benefits and challenges of social media", hint: "Why do people use social media, and what challenges come with it?" },
+  { id: "T13", lesson: "Lesson 4", title: "Self-disclosure in relationships", hint: "What is self-disclosure? What are its benefits and its risks online?" },
+  { id: "T14", lesson: "Lesson 4", title: "Red flag feelings", hint: "What is a red flag feeling? What should you do when you get one?" },
+  { id: "T15", lesson: "Lesson 4", title: "The Feelings & Options thinking routine", hint: "Explain the four steps: Identify, Feel, Imagine, Say — and how they help in a tricky situation." },
+  { id: "T16", lesson: "Lesson 4", title: "Pressure and private images", hint: "Why is it never OK to pressure someone, or to share or forward private images? What can you do if it happens?" },
+  { id: "T17", lesson: "Lesson 5", title: "What is hate speech?", hint: "Define hate speech and explain why it is harmful." },
+  { id: "T18", lesson: "Lesson 5", title: "Being an upstander", hint: "What is the difference between a bystander and an upstander? Give ways to be an upstander." },
+  { id: "T19", lesson: "Lesson 5", title: "Anonymity online", hint: "What does anonymous mean, and how can anonymity change how people behave online?" },
+  { id: "T20", lesson: "Lesson 5", title: "Cyberbullying", hint: "What is cyberbullying? How can you respond if you see it or experience it?" }
+];
+  const PREVIEW_ACTIONS = ["violation", "ping", "me", "changePassword", "submitTask", "drawTopic", "submitVideo", "register", "login"];
+  function previewRecompute(st) {
+    const all = !!(S.preview && S.preview.allOpen); let prevDone = true;
+    st.lessons = LS.map(l => {
+      const done = l.tasks.every(t => st.tasks[t.id] && st.tasks[t.id].status === "submitted");
+      const o = { id: l.id, open: all || prevDone, done }; prevDone = prevDone && done; return o;
+    });
+    st.final.open = all || st.lessons.every(l => l.done);
+    return st;
+  }
+  async function previewApi(action, d) {
+    const st = S.state, u = st.user;
+    await new Promise(r => setTimeout(r, 250));
+    if (action === "violation") { u.strikes = (u.strikes || 0) + 1; return { ok: true, strikes: u.strikes, status: "active", lockReason: "", maxWarnings: u.maxWarnings }; }
+    if (action === "submitTask") { st.tasks[d.task] = { status: "submitted", at: new Date().toISOString(), answers: d.answers, files: (d.files || []).map(f => f.name), note: "" }; return { ok: true, state: previewRecompute(st) }; }
+    if (action === "drawTopic") { if (!st.final.topic) st.final.topic = PREVIEW_TOPICS[Math.floor(Math.random() * PREVIEW_TOPICS.length)]; return { ok: true, topic: st.final.topic, pool: PREVIEW_TOPICS.map(t => t.title) }; }
+    if (action === "submitVideo") { st.final.submitted = { at: new Date().toISOString(), topic: st.final.topic ? st.final.topic.title : "", secs: d.seconds || 0 }; return { ok: true, state: st }; }
+    return { ok: true, state: st, status: "active", strikes: u.strikes, lockReason: "", maxWarnings: u.maxWarnings, mustChange: false };
+  }
+  function previewState(mode, email) {
+    const d = S.A.d, max = d.maxWarnings || 3;
+    const st = { user: { email: "preview@" + C.STUDENT_DOMAIN, name: "Sample Student", cls: S.A.cls !== "All" ? S.A.cls : C.CLASSES[0], status: "active", mustChange: false, strikes: 0, lockReason: "", maxWarnings: max }, tasks: {}, lessons: [], final: { open: false, topic: null, submitted: null } };
+    if (mode === "student") {
+      const u = d.users.find(x => x.email === email); if (!u) return null;
+      Object.assign(st.user, { email: u.email, name: u.name, cls: u.cls, strikes: u.strikes || 0 });
+      d.subs.forEach(s => { if (s.email === u.email) st.tasks[s.task] = { id: s.id, status: s.status, at: s.at, note: s.note, files: s.files, answers: null }; });
+      st.final.topic = PREVIEW_TOPICS.find(t => t.id === u.topic) || null;
+      const v = d.videos.find(x => x.email === u.email && x.status === "submitted");
+      if (v) st.final.submitted = { at: v.at, topic: v.topic, secs: v.secs };
+    }
+    return previewRecompute(st);
+  }
+  function startPreview(mode, email) {
+    S.preview = { mode, allOpen: mode === "all" };
+    const st = previewState(mode, email); if (!st) { S.preview = null; return toast("Student not found."); }
+    S.saved = { token: S.token, state: S.state }; stopPoll();
+    S.token = "preview"; S.state = st;
+    $("#previewWho").textContent = mode === "student" ? `${st.user.name} (${st.user.cls})` : mode === "all" ? "every lesson open" : "a new student";
+    $("#previewBar").hidden = false; go("#home");
+  }
+  function endPreview() {
+    if (!S.preview) return;
+    exitFocus(); stopCamera(); $("#gate").hidden = true;
+    S.preview = null; $("#previewBar").hidden = true;
+    S.token = S.saved ? S.saved.token : null; S.state = S.saved ? S.saved.state : null; S.saved = null;
+    if (S.token) startPoll();
+  }
+  function previewPicker() {
+    const users = S.A.d.users.slice().sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+    const m = modal(`<h2>Student view</h2><p class="mt-s" style="color:var(--ink-2)">See the website exactly as a student sees it. Nothing you do here is saved, and no warnings are recorded.</p>
+      <div class="choices mt">
+        <label><input type="radio" name="pm" value="new" checked><span><b>A new student</b><br><span class="small muted">Only Lesson 1 is open. Submitting a task opens the next lesson, so you can walk through the whole unit.</span></span></label>
+        <label><input type="radio" name="pm" value="all"><span><b>Every lesson open</b><br><span class="small muted">Jump to any lesson, task or the final task.</span></span></label>
+        <label><input type="radio" name="pm" value="student" ${users.length ? "" : "disabled"}><span><b>A real student's screen</b><br><span class="small muted">${users.length ? "Their actual progress and answers, read-only." : "No students have registered yet."}</span></span></label>
+      </div>
+      ${users.length ? `<div class="field" id="pmPick" hidden><label for="pmS">Student</label><select class="input" id="pmS">${users.map(u => `<option value="${esc(u.email)}">${esc(u.cls)} · ${esc(u.name)}</option>`).join("")}</select></div>` : ""}
+      <div class="row right mt"><button class="btn line" id="x">Cancel</button><button class="btn" id="ok">Open student view</button></div>`);
+    m.el.querySelectorAll('input[name="pm"]').forEach(r => r.onchange = () => { const p = m.el.querySelector("#pmPick"); if (p) p.hidden = r.value !== "student" || !r.checked; });
+    m.el.querySelector("#x").onclick = m.close;
+    m.el.querySelector("#ok").onclick = () => { const mode = m.el.querySelector('input[name="pm"]:checked').value, sel = m.el.querySelector("#pmS"); m.close(); startPreview(mode, sel ? sel.value : ""); };
   }
 
   /* ================= FOCUS MODE (lesson, task and final pages) ================= */
@@ -574,7 +666,8 @@ window.LESSONS = [
       const r = await api("violation", { token: S.token, reason, page: FM.page });
       Object.assign(S.state.user, { strikes: r.strikes, status: r.status, lockReason: r.lockReason, maxWarnings: r.maxWarnings });
       focusCount(); applyLock(r.status, r.lockReason);
-      if (r.status !== "locked") showGate(`Warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. Stay on this page until you finish. ${T} can see every warning, and at ${r.maxWarnings} your screen locks.`);
+      if (S.preview) showGate(`Student view: warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. A student would get this warning here${r.strikes >= r.maxWarnings ? ", and their screen would now lock" : ""}. Nothing was recorded because this is the student view.`);
+      else if (r.status !== "locked") showGate(`Warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. Stay on this page until you finish. ${T} can see every warning, and at ${r.maxWarnings} your screen locks.`);
     } catch (e) { showGate("Stay on this page", `${reason}. This has been noted.`); }
   }
   const inField = e => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
@@ -601,7 +694,7 @@ window.LESSONS = [
   function route() {
     window.scrollTo(0, 0); stopCamera(); document.querySelectorAll(".overlay,.menu").forEach(o => o.remove());
     const [r, a] = location.hash.slice(1).split("/");
-    if (r === "admin") { exitFocus(); return S.admin ? vAdmin() : go("#login/teacher"); }
+    if (r === "admin") { endPreview(); exitFocus(); return S.admin ? vAdmin() : go("#login/teacher"); }
     if (!S.token) { exitFocus(); header(); return vLogin(r === "login" ? a : null); }
     if (!S.state) return boot();
     header();
@@ -616,13 +709,16 @@ window.LESSONS = [
   }
   function header() {
     const tr = $("#topRight");
-    if (S.state && S.token) tr.innerHTML = `<div class="who"><b>${esc(S.state.user.name)}</b><br>${esc(S.state.user.cls)}</div><button class="btn line sm" id="pwBtn">Password</button><button class="btn line sm" id="outBtn">Log out</button>`;
+    if (S.preview) tr.innerHTML = `<div class="who"><b>${esc(S.state.user.name)}</b><br>${esc(S.state.user.cls)}</div><button class="btn sm" id="pvExit">Back to admin</button>`;
+    else if (S.state && S.token) tr.innerHTML = `<div class="who"><b>${esc(S.state.user.name)}</b><br>${esc(S.state.user.cls)}</div><button class="btn line sm" id="pwBtn">Password</button><button class="btn line sm" id="outBtn">Log out</button>`;
     else if (S.admin && location.hash.startsWith("#admin")) tr.innerHTML = `<div class="who"><b>Administrator</b><br>${esc(T)}</div><button class="btn line sm" id="outBtn">Log out</button>`;
     else tr.innerHTML = "";
     const o = $("#outBtn"); if (o) o.onclick = async () => { if (FM.on && !(await confirmBox("Log out?", "You are in the middle of a lesson or task.", "Log out"))) return; logout(); };
     const p = $("#pwBtn"); if (p) p.onclick = () => go("#password");
+    const pv = $("#pvExit"); if (pv) pv.onclick = () => go("#admin");
   }
   function logout() {
+    if (S.preview) return go("#admin");
     exitFocus();
     if (location.hash.startsWith("#admin")) { S.admin = null; store.del("dc8_admin"); }
     else { S.token = null; S.state = null; store.del("dc8_token"); stopPoll(); $("#lockScreen").hidden = true; }
@@ -789,7 +885,7 @@ window.LESSONS = [
   }
 
   /* ---------------- task form ---------------- */
-  const draftKey = id => `dc8_draft_${S.state.user.email}_${id}`;
+  const draftKey = id => `dc8_draft_${S.preview ? "preview_" : ""}${S.state.user.email}_${id}`;
   function fieldHTML(f, val, num) {
     if (f.type === "info") return `<div class="sec"><h3>${esc(f.title || "")}</h3><div class="passage">${esc(f.text)}</div></div>`;
     const opt = f.optional ? ` <span class="muted small">(optional)</span>` : "";
@@ -854,6 +950,11 @@ window.LESSONS = [
     const l = t.lesson, inf = lInfo(l.id);
     if (!inf.open) return lockedMsg(`This task belongs to Lesson ${l.num}, which isn't open yet.`);
     enterFocus(t.title);
+    if (S.preview && tState(id) && tState(id).answers === null && tState(id).id) {
+      view.innerHTML = `<p class="muted"><span class="spinner"></span> Loading their answers…</p>`;
+      adminApi("adminSubmission", { id: tState(id).id }).then(r => { tState(id).answers = r.answers || {}; vTask(id, forceEdit); }).catch(e => { tState(id).answers = {}; toast(e.message); vTask(id, forceEdit); });
+      return;
+    }
     const prev = tState(id), editing = forceEdit || !prev || prev.status === "returned";
     let draft = null; try { draft = JSON.parse(store.get(draftKey(id)) || "null"); } catch (e) { }
     const vals = draft || (prev && prev.answers) || {};
@@ -1026,13 +1127,13 @@ window.LESSONS = [
     const online = d.users.filter(u => inCls(u) && u.lastSeen && Date.now() - new Date(u.lastSeen) < 60000).length;
     const viol = (d.violations || []).filter(inCls);
     view.innerHTML = `<div class="row between"><div><div class="kicker">Administrator</div><h1>Digital Citizenship</h1></div>
-        <div class="row"><button class="btn line sm" id="rf">Refresh</button><a class="btn line sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a><a class="btn line sm" href="${esc(d.folderUrl)}" target="_blank" rel="noopener">Drive folder</a><button class="btn line sm" id="cpw">Change password</button></div></div>
+        <div class="row"><button class="btn sm" id="sv">Student view</button><button class="btn line sm" id="rf">Refresh</button><a class="btn line sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a><a class="btn line sm" href="${esc(d.folderUrl)}" target="_blank" rel="noopener">Drive folder</a><button class="btn line sm" id="cpw">Change password</button></div></div>
       <div class="figures"><div><b>${d.users.filter(inCls).length}</b><span>Students · ${online} online</span></div><div><b>${d.subs.filter(inCls).length}</b><span>Submissions</span></div><div><b>${d.videos.filter(v => v.status === "submitted" && inCls(v)).length}</b><span>Final videos</span></div><div><b>${d.users.filter(u => inCls(u) && u.status === "locked").length}</b><span>Locked screens</span></div></div>
       <div class="row between"><div class="pills" id="ctabs"><button data-c="All" class="${cls === "All" ? "on" : ""}">All classes</button>${d.classes.map(c => `<button data-c="${c}" class="${cls === c ? "on" : ""}">${c} · ${d.users.filter(u => u.cls === c).length}</button>`).join("")}</div>
         <div class="row"><button class="btn red sm" id="lockC">Lock ${cls === "All" ? "all screens" : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? "all screens" : cls}</button></div></div>
       <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button></div>
       <div id="pane" class="mt"></div>`;
-    $("#rf").onclick = () => vAdmin(true); $("#cpw").onclick = () => changeAdminPw(false);
+    $("#sv").onclick = previewPicker; $("#rf").onclick = () => vAdmin(true); $("#cpw").onclick = () => changeAdminPw(false);
     view.querySelectorAll("#ctabs button").forEach(b => b.onclick = () => { A.cls = b.dataset.c; drawAdmin(); });
     view.querySelectorAll("#vtabs button").forEach(b => b.onclick = () => { A.tab = b.dataset.v; drawAdmin(); });
     $("#lockC").onclick = () => bulkLock(true); $("#unlockC").onclick = () => bulkLock(false);
@@ -1062,7 +1163,7 @@ window.LESSONS = [
   function openMenu(btn, u) {
     document.querySelectorAll(".menu").forEach(m => m.remove());
     const m = document.createElement("div"); m.className = "menu";
-    m.innerHTML = `<button data-a="work">View work</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="reset">Reset password</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}<button data-a="del" class="danger">Delete account</button>`;
+    m.innerHTML = `<button data-a="work">View work</button><button data-a="screen">See their screen</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="reset">Reset password</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}<button data-a="del" class="danger">Delete account</button>`;
     btn.parentElement.appendChild(m);
     const close = () => { m.remove(); document.removeEventListener("click", close); }; setTimeout(() => document.addEventListener("click", close), 0);
     m.onclick = e => { const a = e.target.dataset.a; if (!a) return; close(); studentAction(a, u); };
@@ -1070,6 +1171,7 @@ window.LESSONS = [
   async function studentAction(a, u) {
     try {
       if (a === "work") return showWork(u);
+      if (a === "screen") return startPreview("student", u.email);
       if (a === "lock" || a === "unlock") { await adminApi("adminAction", { op: a, email: u.email }); toast(`${a === "lock" ? "Locked" : "Unlocked"} ${u.name}.${a === "unlock" ? " Warnings reset to 0." : ""}`); return vAdmin(true); }
       if (a === "reset") {
         if (!(await confirmBox(`Reset ${u.name}'s password?`, "They are signed out and must use a temporary password, then choose a new one.", "Reset password"))) return;
