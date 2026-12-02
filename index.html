@@ -284,6 +284,67 @@ body.viewer-open { overflow: hidden; }
 .modal.sheetview { max-width: min(1100px, 96vw); } .modal.sheetview .viewer { margin: 0; }
 @media (max-width: 600px) { .v-th { width: 80px; } .viewer { padding: 10px; } }
 
+/* ===== lesson reader: magazine pages in a book ===== */
+.reader { grid-template-columns: minmax(0, 1fr) clamp(250px, 20vw, 320px); }
+.book-col { min-width: 0; }
+.book-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.book-prog { flex: 1; height: 4px; background: var(--rule-2); border-radius: 2px; overflow: hidden; } .book-prog i { display: block; height: 100%; background: var(--gold); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.book-count { font-size: 13px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.book { position: relative; } .book.turning { perspective: 4200px; perspective-origin: 40% 30%; }
+.leaf { position: relative; background: #fffdf8; border: 1px solid #e4ded1; border-radius: 3px 10px 10px 3px; padding: clamp(22px, 3vw, 52px) clamp(20px, 3.4vw, 60px) clamp(28px, 3vw, 48px);
+  box-shadow: inset 18px 0 22px -18px rgba(60,40,10,.22), 0 1px 0 #e9e3d6, 0 4px 0 -1px #f4efe4, 0 5px 0 -1px #e4ded1, 0 9px 0 -2px #f4efe4, 0 10px 0 -2px #e4ded1, 0 30px 50px -28px rgba(20,30,50,.4);
+  transform-origin: left center; backface-visibility: hidden; min-height: 520px; }
+.leaf::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 100%); opacity: 0; }
+.leaf.flip-out { position: absolute; top: 0; left: 0; right: 0; z-index: 3; animation: leaf-out .75s cubic-bezier(.45,.05,.35,1) forwards; }
+.leaf.flip-out::after { animation: leaf-shade .75s ease-in forwards; }
+.leaf.flip-in { position: absolute; top: 0; left: 0; right: 0; z-index: 3; animation: leaf-in .75s cubic-bezier(.45,.05,.35,1) both; }
+.leaf.flip-in::after { animation: leaf-shade .75s ease-out reverse both; }
+@keyframes leaf-out { 0% { transform: rotateY(0); opacity: 1; } 75% { opacity: 1; } 100% { transform: rotateY(-108deg); opacity: 0; } }
+@keyframes leaf-in { 0% { transform: rotateY(-108deg); opacity: 0; } 25% { opacity: 1; } 100% { transform: rotateY(0); opacity: 1; } }
+@keyframes leaf-shade { to { opacity: 1; } }
+.leaf-run { display: flex; justify-content: space-between; gap: 12px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--rule-2); padding-bottom: 10px; margin-bottom: clamp(18px, 2.4vw, 34px); }
+.book-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.pager { background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; text-align: left; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, transform .15s, box-shadow .15s; min-height: 62px; }
+.pager.next { text-align: right; } .pager small { display: block; color: var(--gold); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; } .pager b { font-family: var(--serif); font-weight: 600; font-size: 16px; }
+.pager:hover:not(:disabled) { border-color: var(--navy); transform: translateY(-2px); box-shadow: 0 8px 20px -12px rgba(20,30,50,.35); }
+.pager:disabled { visibility: hidden; }
+/* magazine page */
+.mag { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(22px, 3vw, 52px); align-items: start; }
+.mag.flip .mag-fig { order: 2; }
+.mag-fig { margin: 0; position: sticky; top: 90px; } .mag-fig .slide { width: 100%; background-color: #fff; background-repeat: no-repeat; border-radius: 4px; box-shadow: 0 14px 34px -18px rgba(20,30,50,.5); border: 1px solid #e4ded1; }
+.mag-fig figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; font-style: italic; font-family: var(--serif); }
+.mag-h { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.15; margin: 4px 0 10px; }
+.deck { font-family: var(--serif); font-style: italic; font-size: clamp(17px, 1.35vw, 20px); color: var(--ink-2); line-height: 1.45; margin-bottom: 18px; }
+.mag-text p { color: #2e3443; font-size: 16.5px; line-height: 1.72; } .mag-text p b { color: var(--ink); }
+.mag-text p.drop::first-letter { float: left; font-family: var(--serif); font-size: 3.4em; line-height: .9; padding: 4px 8px 0 0; color: var(--gold); font-weight: 600; }
+.terms { margin: 4px 0 20px; display: grid; gap: 10px; } .terms > div { border-left: 3px solid var(--gold); background: var(--gold-bg); padding: 10px 14px; border-radius: 0 4px 4px 0; }
+.terms dt { font-weight: 700; font-size: 15px; } .terms dd { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-2); }
+.mag-list { padding-left: 20px; margin: 4px 0 16px; } .mag-list li { margin: 8px 0; line-height: 1.6; color: #2e3443; }
+.mag-box { background: var(--navy); color: #e6ecf5; border-radius: 6px; padding: 16px 20px; margin-top: 18px; } .mag-box b { color: #fff; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; } .mag-box p { color: #e6ecf5 !important; margin: 6px 0 0; font-size: 15.5px !important; }
+.think { border: 1px dashed var(--gold); border-radius: 6px; padding: 14px 18px; margin-top: 18px; background: #fffaf0; } .think span { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); } .think p { margin: 4px 0 0; font-family: var(--serif); font-size: 17px !important; font-style: italic; }
+/* cover */
+.cover { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 52px); align-items: center; }
+.cover-fig { position: static; } .cover h1 { font-size: clamp(32px, 3.4vw, 50px); margin: 4px 0 12px; }
+.cover-q { font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.5vw, 22px); color: var(--ink-2); border-left: 3px solid var(--gold); padding-left: 14px; }
+.cover h3 { font-family: var(--sans); font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-2); margin-top: 22px; } .cover ol { padding-left: 20px; } .cover li { margin: 6px 0; color: #2e3443; }
+.todo { padding-left: 20px; margin: 10px 0 0; } .todo li { margin: 8px 0; } .mag-box .todo .btn.link { color: #fff; } .mag-box .status { margin-left: 6px; } .mag-box .status.open { color: #ffd9a8; } .mag-box .status.done { color: #9fe0bc; } .mag-box .status.ret { color: #ffb4ae; }
+.end-page { text-align: center; max-width: 640px; margin: 40px auto; } .end-page .todo { text-align: left; display: inline-block; }
+/* task pages inside the book */
+details.orig { border: 1px solid var(--rule); border-radius: 6px; background: var(--white); margin: 6px 0 4px; }
+details.orig summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--navy); list-style: none; } details.orig summary::before { content: "▸ "; } details.orig[open] summary::before { content: "▾ "; }
+details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin: 0; }
+.leaf .sheet { border-color: #e9e3d6; box-shadow: none; padding: clamp(18px, 2.4vw, 32px); }
+/* contents rail */
+.contents { list-style: none; padding: 0; margin: 0; counter-reset: none; }
+.contents li.sec-h { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 12px 0 4px; }
+.contents button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 6px; align-items: baseline; width: 100%; text-align: left; background: none; border: 0; padding: 6px 8px; border-radius: 4px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink-2); transition: background .15s; }
+.contents button:hover { background: var(--paper); } .contents button.on { background: var(--navy); color: #fff; } .contents button.on .pn { color: #c9d5e6; }
+.contents .pn { font-family: var(--mono); font-size: 12px; color: var(--muted); } .contents .pt { line-height: 1.35; }
+.contents em { font-style: normal; font-size: 11.5px; font-weight: 700; } .contents em.ok { color: var(--green); } .contents em.ret { color: var(--red); } .contents em.todo-t { color: var(--amber); } .contents button.on em { color: #ffd9a8; }
+@media (max-width: 1100px) { .mag, .cover { grid-template-columns: minmax(0, 1fr); } .mag.flip .mag-fig { order: 0; } .mag-fig { position: static; } }
+@media (max-width: 860px) { .reader { grid-template-columns: minmax(0, 1fr); } .leaf { min-height: 0; } }
+@media (max-width: 600px) { .book-bar .btn { display: none; } .book-nav { grid-template-columns: 1fr 1fr; } .pager b { font-size: 14px; } }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -572,6 +633,228 @@ window.LESSONS = [
   <script>/* slides.js */
 /* page images made from the PDFs (one tall image per PDF, pages stacked) */
 window.PAGES = {"L1-homework": {"pages": 1, "w": 1100, "h": 1424}, "L1-slides": {"pages": 11, "w": 1280, "h": 720}, "L1-worksheet": {"pages": 2, "w": 1100, "h": 1424}, "L2-homework": {"pages": 1, "w": 1100, "h": 1424}, "L2-slides": {"pages": 15, "w": 1280, "h": 720}, "L2-worksheet": {"pages": 1, "w": 1100, "h": 1424}, "L3-homework": {"pages": 1, "w": 1100, "h": 1424}, "L3-slides": {"pages": 12, "w": 1280, "h": 720}, "L4-homework": {"pages": 1, "w": 1100, "h": 1424}, "L4-slides": {"pages": 12, "w": 1280, "h": 720}, "L4-worksheet": {"pages": 3, "w": 1100, "h": 1424}, "L5-homework": {"pages": 1, "w": 1100, "h": 1424}, "L5-slides": {"pages": 15, "w": 1280, "h": 720}, "L5-worksheet-1": {"pages": 2, "w": 1100, "h": 1424}, "L5-worksheet-2": {"pages": 2, "w": 1100, "h": 1424}};
+
+</script>
+  <script>/* book.js */
+/* Lesson readers — magazine-style pages written from the Common Sense Education
+   Grade 8 Digital Citizenship slides (commonsense.org/education).
+   Shareable with attribution for noncommercial use. Remixing is permitted.
+
+   Each page:  s = slide number shown on the page (from the lesson's slide deck)
+               k = kicker, h = headline, d = standfirst, p = paragraphs,
+               li = list, terms = key words, box = { t: title, x: text }, q = "stop and think" question */
+window.BOOK = {
+L1: [
+  { s: 4, k: "Look closely", h: "What do you see?",
+    d: "Before we talk about apps and screens, start with a picture.",
+    p: ["Look carefully at the image on this page. Take your time. Notice the person, their body language, the device in their hand and everything happening around it.",
+        "Pictures like this show something most of us know but rarely say out loud: our phones are always calling for our attention. A buzz, a sound, a red dot on an icon. Each one asks us to stop what we are doing and look.",
+        "Some of this is useful. A message from a parent, a reminder about homework or a call from a friend matters. But a lot of it is designed simply to pull us back to the screen, again and again."],
+    q: "What do you think when you see this image? If you posted it online, what caption would you write?" },
+  { s: 5, k: "Key word", h: "Habits: the things we do without thinking",
+    d: "Most of what we do with our phones isn't really a choice. It's a habit.",
+    terms: [["Habit", "Something we do automatically without thinking."]],
+    p: ["Brushing your teeth, putting on your seatbelt, checking your phone the moment you wake up: these are habits. You don't decide to do them each time. Your brain runs them on autopilot.",
+        "Habits form in a loop. First there is a <b>cue</b> (a buzz or a moment of boredom). Then there is a <b>routine</b> (unlocking the phone and scrolling). Finally there is a <b>reward</b> (a funny video or a new like). The more often the loop repeats, the stronger it becomes.",
+        "Habits are not bad on their own. Good habits save us energy. The question is whether a habit is adding something to your life, or quietly taking time away from the things you care about."],
+    q: "Name one media habit you have. What is the cue that starts it?" },
+  { s: 6, k: "What teens say", h: "“I only meant to check one thing”",
+    d: "Teens describe how easily a few minutes online turns into an hour.",
+    p: ["In the lesson video, teenagers talk honestly about their media habits. Many of them describe the same experience: they pick up their phone to check one message, and suddenly much more time has passed than they planned.",
+        "They point to features that kept them hooked. Videos that play the next one automatically. Feeds that never end. Streaks they didn't want to lose. Notifications that pull them back in during homework or late at night.",
+        "Some also describe habits that make their lives better: staying close to friends who live far away, learning new skills, or finding communities who share their interests. The difference often comes down to whether they are in control, or the app is."],
+    li: ["What media habits did the teens talk about?", "Which design features hooked them?", "Do you think their media habits add value and meaning to their lives? Why?"] },
+  { s: 7, k: "Key words", h: "Hooked by design",
+    d: "Many apps are built by teams whose job is to keep you on the screen for as long as possible.",
+    terms: [["Addictive design", "Features or aspects of a device or app that are intended to hook the user into frequent use."], ["Feedback loop", "A response to something you do or post online that causes your brain to experience a temporary moment of pleasure."]],
+    p: ["Every like, comment, view and new follower gives your brain a small burst of pleasure. You post, people react, you feel good, so you post again and keep checking for more. That cycle is a <b>feedback loop</b>.",
+        "Designers know this, and many apps are built around it. <b>Infinite scroll</b> removes the natural stopping point at the bottom of a page. <b>Autoplay</b> starts the next video before you have decided whether you want it. <b>Streaks</b> make you feel you will lose something if you take a day off. <b>Notifications</b> are timed to bring you back.",
+        "None of this means you are weak if you find it hard to put your phone down. These features are designed by experts to be hard to resist. Knowing how they work is the first step to taking back control."],
+    box: { t: "Spot it", x: "Next time you use your favourite app, count how many features try to keep you there longer: endless feeds, autoplay, streaks, badges and pop-up alerts." } },
+  { s: 8, k: "Key word", h: "Humane design: technology that's on your side",
+    d: "Not every feature is built to trap you. Some are built to help.",
+    terms: [["Humane design", "Features or aspects of a device or app that prioritise what's good for people's lives."]],
+    p: ["Humane design puts the person first. Instead of asking “How do we keep them scrolling?”, it asks “How do we make their life better?”",
+        "You have probably used humane features already. <b>Do Not Disturb</b> silences alerts while you study or sleep. <b>Screen-time reports</b> show you honestly how long you spend in each app. <b>Daily limits</b> remind you when you have reached the time you chose. Apps that let <b>you</b> choose which notifications to get, and how many, are also humanely designed.",
+        "A good test for any feature: does it help me reach <i>my</i> goals, or the company's goals? When a feature gives you more choice and more control, it is usually humane. When it takes choice away, it is usually addictive."],
+    q: "Which settings on your own phone or apps are examples of humane design?" },
+  { s: 9, k: "Your turn", h: "Humane or brain drain?",
+    d: "Now use what you have learned to judge real apps, starting with the ones you use most.",
+    p: ["In the worksheet at the end of this lesson, you will read about two apps. Sam uses a meditation app to prepare for soccer games. Lisa uses a messaging app to chat with friends. Your job is to find the features in each app that use humane design, and decide whether each app adds value to their lives.",
+        "Then you will turn to your own life. Choose a device, app or website you spend a lot of time on. Sort its features into two columns: <b>humane design</b> (helps you) and <b>addictive design</b> (hooks you). Look back at Sam's and Lisa's apps if you are unsure where a feature belongs.",
+        "Finally, write three rules to help you stay in control when you use apps with addictive design. Keep one for social media, one for gaming and one for video. Good rules are specific: “No phone after 9:30 pm” works better than “Use my phone less”."],
+    box: { t: "Remember", x: "There is no perfect app and no perfect user. The goal is balance: using technology in ways that add meaning to your life." } }
+],
+L2: [
+  { s: 4, k: "Look closely", h: "Who is watching?",
+    d: "Every time you go online, you leave clues about yourself.",
+    p: ["Study the image on this page. What is happening? Who can see what? Think about what the people in the picture might know, and what they might not realise is being shared.",
+        "When we talk about privacy, we often think of strangers or hackers. But much of the information collected about us is gathered quietly by the apps, games and websites we use every day, often with our permission, even if we didn't read what we agreed to.",
+        "This lesson is about noticing that collection, deciding what you are comfortable with and learning the tools that put you back in charge."],
+    q: "What kinds of information do you think the apps on your phone know about you?" },
+  { s: 5, k: "Key word", h: "What does privacy mean to you?",
+    d: "Privacy isn't about having something to hide. It's about choosing who gets to know what.",
+    terms: [["Privacy", "Protection from being observed or tracked by others, including the government, the public, or selected individuals or groups."]],
+    p: ["You probably share different things with different people. Your best friend might know who you have a crush on. Your parents know your address and your health history. Your teacher knows your grades. A stranger on the internet should know none of these.",
+        "Online, those lines can blur. A post meant for friends can be screenshotted and shared. A quiz that asks for your pet's name and your birthday might be collecting answers to common security questions. A free app may be paid for by selling information about how you use it.",
+        "Protecting your privacy means deciding, on purpose, what you share, with whom, and for how long."],
+    q: "List three things you'd share with close friends but not with the public." },
+  { s: 7, k: "Key word", h: "Cookies: the trackers you agreed to",
+    d: "That pop-up asking you to “Accept all cookies” is about much more than biscuits.",
+    terms: [["Cookies", "Small text files placed on your device by the sites you visit that collect information about your device and your activity."]],
+    p: ["Have you ever seen a screen asking you to accept cookies? Most people click “Accept” without reading it. Some cookies are helpful: they keep you logged in or remember what is in your shopping basket.",
+        "Others are used for <b>tracking</b>. They record which pages you visit, what you click and how long you stay. Advertising companies can collect this information across many different websites to build a profile of your interests.",
+        "That is why you can look at a pair of shoes on one site and then see ads for the same shoes on social media, in your search results and on a news site. It isn't a coincidence. It's tracking."],
+    box: { t: "Tip 1", x: "Turn off cookies in your browser settings, or choose “Reject all” or “Necessary only” when a cookie banner appears." } },
+  { s: 10, k: "Key words", h: "Privacy settings and the power to opt out",
+    d: "Most apps give you more control than you think. You just have to look for it.",
+    terms: [["Privacy settings", "Choices a website or app might give you about what information is visible to other users and third parties."], ["Opt out", "To choose to not participate in something."]],
+    p: ["Inside almost every app is a settings menu, and inside that is usually a section about privacy. This is where you decide who can see your posts, who can message you, whether your location is shared and whether your activity is used for personalised ads.",
+        "Many of these options are switched <b>on</b> by default, which means the app shares the most information unless you change it. Opting out means switching off the features you're not comfortable with.",
+        "It takes a few minutes, but it is one of the most powerful things you can do. Check your settings when you first install an app, and again after big updates, because settings sometimes change."],
+    box: { t: "Tip 2", x: "Review each app's privacy settings and opt out of any sharing options you're not comfortable with." } },
+  { s: 12, k: "Key words", h: "Reading the fine print",
+    d: "Privacy policies and terms of service are long for a reason, but you can still understand the important parts.",
+    terms: [["Privacy policy", "A legal document that an app or website must provide that describes what user information they collect and how they use it."], ["Terms of service", "A legal document that describes the rules the company and users must obey when they use the app or website."]],
+    p: ["When you tap “I agree”, you are signing a kind of contract. The <b>privacy policy</b> explains what the company collects about you and what it does with it. The <b>terms of service</b> set out the rules: what you can post, what the company can do with your content and what happens if you break the rules.",
+        "These documents are often long and full of legal language. You don't have to read every word, but you can search them for key words like <i>share</i>, <i>third parties</i>, <i>location</i>, <i>advertising</i> and <i>delete</i>.",
+        "If an app wants far more information than it needs to work (for example, a torch app asking for your contacts), that's a warning sign."] },
+  { s: 13, k: "A tool you can use", h: "Before you sign up, ASK",
+    d: "Three questions that help you decide whether an app is worth the information it wants.",
+    li: ["<b>A — Accessed.</b> What will be accessed? Your camera, microphone, contacts, photos or location?", "<b>S — Shared.</b> What will be shared with other people or companies, such as advertisers or partners?", "<b>K — Known.</b> What could be known about me if I use this? Think about what someone could learn by putting all that information together."],
+    p: ["Use ASK whenever you download a new app, sign up for a website or take an online quiz. If the answers make you uncomfortable, you can change the settings, choose a different app or decide not to use it at all.",
+        "Protecting your privacy comes down to three habits: turn off unnecessary cookies, check your privacy settings and opt out of what you don't want, and use ASK on privacy policies before you agree."],
+    box: { t: "Tip 3", x: "Review the privacy policy and terms of service, and use ASK to analyse how using the app will affect your privacy." } },
+  { s: 14, k: "Your turn", h: "Be an ad detective",
+    d: "Put the three tips to work on a real situation.",
+    p: ["In the worksheet at the end of this lesson, you will meet Keet. He saw a pair of shoes he liked, searched for them online and posted a picture to ask his friends what they thought. The next day, ads for those exact shoes followed him everywhere.",
+        "Your job is to work out how the advertisers knew, what Keet could have done differently and how you feel about apps that collect and share information about you.",
+        "For homework, you will sit down with a family member and look at common online activities, like personality quizzes and “free gift” surveys, that quietly collect personal information."] }
+],
+L3: [
+  { s: 4, k: "Warm up", h: "Good, bad or somewhere in the middle?",
+    d: "Everyone has a story about social media. Start with yours.",
+    p: ["Think silently for a moment. How would you describe your experiences with social media, either your own or those of people you know? Has it been mostly good, mostly bad or somewhere in the middle?",
+        "For many teens, the answer is “all of the above”. Social media can help you stay close to friends, discover new ideas, share your creativity and find people who understand you. It can also bring pressure to look perfect, fear of missing out, drama and posts you wish you could take back.",
+        "Both sides are real. This lesson is about getting the good parts while protecting yourself and others from the bad ones."],
+    q: "How would you describe your experience with social media? Why?" },
+  { s: 5, k: "What teens say", h: "Two sides of the same screen",
+    d: "In the lesson video, teens share very different views on social media.",
+    p: ["Some teens describe social media as a lifeline: a way to talk to friends after school, keep up with family abroad or learn from creators they admire. Others talk about the stress of comparing themselves to others, the pressure to post and the way an embarrassing moment can spread in minutes.",
+        "Several of them mention drawbacks they didn't see coming: a joke taken the wrong way, a photo shared without permission or a post from years ago that came back to bite them.",
+        "As you think about their views, notice which ones match your own experience and which ones challenge it."],
+    li: ["Which viewpoint in the video do you agree with, and why? Be specific.", "What are some of the drawbacks of social media that the teens brought up?"] },
+  { s: 6, k: "Key word", h: "Oversharing",
+    d: "Sometimes the problem isn't what others do to us, but what we share ourselves.",
+    terms: [["Oversharing", "When people share something they later regret."]],
+    p: ["Oversharing happens when we post something in the moment, because we are excited, upset, bored or want attention, and later wish we hadn't. It might be a personal secret, an angry rant, a revealing photo or information about where we are.",
+        "Once something is posted, you lose control of it. Friends can screenshot it. Posts can be forwarded far beyond the people you meant to see them. Even “disappearing” messages can be saved.",
+        "A simple habit helps: pause before you post. Ask yourself how you would feel if your teacher, your grandparent or a future employer saw it."],
+    q: "Have you ever seen someone overshare online? What happened next?" },
+  { s: 7, k: "Key word", h: "Your digital footprint",
+    d: "Every post, like, comment and tag leaves a trail, and not all of it is made by you.",
+    terms: [["Digital footprint", "All the information online about a person, either posted by that person or others, intentionally or unintentionally."]],
+    p: ["Your digital footprint includes the things you post on purpose: photos, videos, comments. It also includes things you might not think about: what you like, who you follow, the groups you join and the information apps collect in the background.",
+        "Importantly, other people add to your footprint too. A friend tags you in a party photo. A classmate shares a screenshot of your message. A relative posts your school picture. You didn't post any of it, but it still becomes part of how the world sees you.",
+        "Your footprint can be positive. It can show your talents, your kindness and the causes you care about. The goal isn't to disappear from the internet, but to leave a footprint you are proud of."] },
+  { s: 8, k: "Think it through", h: "The Rings of Responsibility",
+    d: "When you use social media, your actions ripple outwards.",
+    p: ["Picture three circles, one inside the other. In the centre is <b>you</b>. The middle ring is the people around you, your <b>friends, family and classmates</b>. The outer ring is your wider <b>community</b>: your school, your city and everyone online.",
+        "<b>Responsibility to yourself</b> means protecting your own digital footprint, your reputation and your well-being. That includes thinking before you post and taking breaks when you need them.",
+        "<b>Responsibility to others</b> means caring about their footprints too: asking before you post a photo of someone, not sharing private messages and not piling on when someone is being mocked.",
+        "<b>Responsibility to your community</b> means helping to make online spaces kinder and more truthful for everyone."] },
+  { s: 9, k: "Reflect", h: "What do you owe yourself, and others?",
+    d: "Two questions to think about before you complete the handout.",
+    li: ["What responsibilities do you have to <b>yourself</b> when you use social media? How can you be responsible for your own digital footprint?", "What responsibilities do you have to <b>others</b> when you use social media? How can you be responsible for other people's digital footprints?"],
+    p: ["In class, you shared your ideas in a circle, one minute each. Now you will write your own answers in the handout at the end of this lesson.",
+        "Be specific. Instead of “be careful online”, write what being careful actually looks like: “I ask friends before I post a photo of them” or “I don't post when I'm angry”."],
+    box: { t: "Exit ticket", x: "Write down one example you would like to use in your own life around being responsible for your own digital footprint, or the footprints of others." } }
+],
+L4: [
+  { s: 4, k: "Key word", h: "Sharing yourself with someone",
+    d: "Being open with people we trust is part of every close relationship. But online, it carries extra risks.",
+    terms: [["Self-disclosure", "Sharing private or personal thoughts and feelings with someone."]],
+    p: ["When we tell a friend how we really feel, admit a worry or share a secret, we are practising self-disclosure. It builds trust and closeness. It's how friendships and relationships grow.",
+        "Online, self-disclosure can feel easier. It's late, you're texting, and it feels private. But anything shared digitally can be saved, screenshotted and forwarded. A message meant for one person can reach many.",
+        "This doesn't mean you should never share personal things. It means thinking carefully about <i>what</i> you share, <i>how</i> you share it and <i>who</i> you are sharing it with."],
+    q: "What are the benefits of sharing personal thoughts with someone you trust? What are the risks when it happens online?" },
+  { s: 5, k: "Key word", h: "Understanding sexting",
+    d: "A serious topic, discussed respectfully and honestly.",
+    terms: [["Sexting", "Digital sharing of intimate images or videos with another person."]],
+    p: ["Sexting means sending intimate (private and revealing) images or videos to someone. Teens in the lesson video talked about why it sometimes happens: pressure from a partner, wanting to seem mature, wanting to feel accepted or believing it will stay private.",
+        "They also talked about the risks. Images can be shared without permission, used to embarrass or threaten someone, or spread across a whole school in minutes. Once an image is out, it is almost impossible to get back. For people under 18, creating or sharing these images can also have serious legal consequences.",
+        "Talking about this openly isn't about blaming anyone. It's about knowing the risks, knowing your rights and knowing what to do."] },
+  { s: 6, k: "Before we discuss", h: "Respectful discussion norms",
+    d: "Some conversations need extra care. These four agreements keep everyone safe.",
+    li: ["<b>Speak your truth.</b> Share your own views and experiences honestly.", "<b>Respect others' viewpoints.</b> People may see things differently, and that's OK.", "<b>Don't interrupt.</b> Let people finish their thoughts.", "<b>Disagree respectfully.</b> Challenge ideas, not people."],
+    p: ["These norms apply in class, and they are a good guide for difficult conversations online too."] },
+  { s: 8, k: "Key word", h: "Trust your red flag feelings",
+    d: "That uneasy feeling in your stomach is information. Listen to it.",
+    terms: [["Red flag feeling", "When something happens on digital media that makes you feel uncomfortable, worried, sad or anxious."]],
+    p: ["Sometimes a message, a request or a conversation online makes you feel uneasy, even if you can't explain why. Maybe someone is pushing you to share something you don't want to. Maybe a joke goes too far. Maybe a conversation suddenly feels different.",
+        "That feeling is a <b>red flag</b>. It is your brain telling you something isn't right. You don't need a perfect reason to say no, slow down or step away.",
+        "Red flag feelings are a signal to pause and think about your options, not to panic. The next page gives you a step-by-step way to do exactly that."] },
+  { s: 9, k: "A thinking routine", h: "Feelings & Options",
+    d: "Four steps for working through a tricky situation, online or offline.",
+    li: ["<b>Identify.</b> Who is involved? What dilemma or challenge are they facing?", "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?", "<b>Imagine.</b> Come up with as many ways to handle it as you can. There's no one right answer. Then choose the option that might lead to the most positive outcome, where most people feel good or taken care of.", "<b>Say.</b> Think about the option you chose. What could the people involved actually say?"],
+    p: ["In the worksheet at the end of this lesson, you will use these steps to help Alyssa, a 16-year-old whose boyfriend starts a late-night text conversation that gives her a red flag feeling."] },
+  { s: 11, k: "Remember", h: "It is never OK to…",
+    d: "Some things are always wrong, no matter the situation.",
+    li: ["<b>Pressure someone</b> into doing something they're not comfortable with, like sexting.", "<b>Feel pressured to sext</b> because someone is harassing or even blackmailing you. If this happens, block the contact, tell a trusted adult and contact local law enforcement or a crisis line.", "<b>Share or forward</b> a sext that someone has sent to you. Your actions could embarrass, humiliate and devastate someone."],
+    box: { t: "If something goes wrong", x: "It is never too late to get help. Talk to a parent, a teacher, the school counsellor or another adult you trust. You won't be the first person they've helped, and you don't have to handle it alone." } }
+],
+L5: [
+  { s: 4, k: "Look closely", h: "Reading a work of art",
+    d: "Start by looking at the artwork “Internetic” by James Joyce.",
+    li: ["What do you see?", "What do you think about what you see?", "What does the artwork make you wonder?"],
+    p: ["Take a full minute to look before you answer. Notice the shapes, colours, figures and any symbols. Artists often use images to show big ideas, such as how technology connects us, divides us or changes the way we see each other.",
+        "There's no wrong answer when you respond to art. Your first reaction tells you something about your own experience of the internet."] },
+  { s: 5, k: "Key word", h: "What is hate speech?",
+    d: "Words that attack people for who they are.",
+    terms: [["Hate speech", "An attack using any form of communication targeting a person or people because of a group they belong to: race, gender, religion, ability, sexual orientation, etc."]],
+    p: ["Hate speech is different from a disagreement or an insult. It targets someone because of a group they belong to, a part of their identity they can't or shouldn't have to change.",
+        "Online, hate speech can take many forms: comments, memes, videos, usernames, “jokes” and even likes and shares that spread hateful content further. Because it spreads quickly and reaches many people, it can make whole groups feel unsafe, unwelcome or afraid.",
+        "Even when it's presented as “just a joke”, hate speech causes real harm to real people."] },
+  { s: 6, k: "Key word", h: "Behind the mask",
+    d: "Why do people say things online they would never say face to face?",
+    terms: [["Anonymous", "Without a name or other information that identifies a person."]],
+    p: ["Many apps let people post without showing their real name or face. Being anonymous can be positive: it can protect people who are sharing something personal or speaking up about something dangerous.",
+        "But anonymity can also make some people feel that the normal rules don't apply. When nobody knows who you are, it can be easier to be cruel, to pile on or to post hateful content without thinking about the person on the other side of the screen.",
+        "Remember: anonymous doesn't mean invisible. Platforms keep records, and the harm caused is just as real."] },
+  { s: 7, k: "Look again", h: "Same picture, new title",
+    d: "Now imagine the artwork is called “Online Hate Speech”.",
+    li: ["What do you see now?", "What do you think about what you see?", "What does the artwork make you wonder now?"],
+    p: ["Notice how a new title changes what you notice. Images that seemed to be about connection might now look like division. Figures that seemed busy might now look targeted or isolated.",
+        "This is a reminder that context changes meaning, online as well as in art. A meme or comment that seems harmless to one person can feel very different to someone it's aimed at."] },
+  { s: 9, k: "Digital dilemma", h: "The hurtful meme",
+    d: "What would you do if a friend you respect liked something hateful?",
+    p: ["Maya saw that one of her friends, Luke, had “liked” a meme. It showed a picture of diamonds next to a picture of immigration officials, with the caption: “Mexicans are worried about the wrong ICE right now.”",
+        "Maya felt uneasy straight away. There were many Mexican students at her school, including Maya herself. Many were U.S. citizens, but some were not. The meme hit close to home, and everyone could see that Luke had liked it.",
+        "Luke was their class president, elected to represent all of them. Maya also considered him one of her close friends. What should she do?"],
+    q: "Which part of this situation is hate speech? Why might it be hard for Maya to respond?" },
+  { s: 10, k: "Digital dilemma", h: "The fake account",
+    d: "When a friend is targeted, what does it mean to stand with them?",
+    p: ["John and Cat had been close friends since elementary school. One day, Cat found a private Instagram account with John's picture on the profile. Cat already followed John's real account, and she immediately suspected this one wasn't his.",
+        "She requested to follow it. Once she was approved, she saw a series of memes using pictures of John with anti-gay captions. Several classmates had joined in, posting hurtful comments about him.",
+        "Cat now knows something John might not. She also knows that some of their classmates are involved. What are her options?"],
+    q: "Who is involved here, and what might each person be feeling?" },
+  { s: 11, k: "A thinking routine", h: "Working through it: Feelings & Options",
+    d: "Use the same four steps from Lesson 4 to find the best way to respond.",
+    li: ["<b>Identify.</b> Who are the different people involved? What dilemma or challenge are they facing?", "<b>Feel.</b> What is each person feeling? Why might the situation be hard for each of them?", "<b>Imagine.</b> List as many ways to handle the situation as you can. Then choose the option that might lead to the most positive outcome.", "<b>Say.</b> What could the people involved say? Be as specific as possible."],
+    p: ["You will use these steps for both dilemmas in the worksheets at the end of this lesson."] },
+  { s: 13, k: "Key word", h: "When it becomes bullying",
+    d: "Hate speech and cyberbullying often overlap.",
+    terms: [["Cyberbullying", "Using digital devices, sites and apps to intimidate, harm and upset someone."]],
+    p: ["Cyberbullying is repeated, deliberate behaviour meant to hurt someone online: mean messages, embarrassing photos, fake accounts, exclusion from group chats or spreading rumours.",
+        "When cyberbullying targets someone because of their race, religion, gender, ability or sexual orientation, it is also hate speech. The fake account aimed at John is an example of both.",
+        "People who are cyberbullied often feel alone. Knowing that even one person is on their side can make a huge difference."] },
+  { s: 14, k: "Take action", h: "Be an upstander",
+    d: "A bystander sees harm and does nothing. An upstander does something about it.",
+    li: ["<b>Confront the perpetrator.</b> Say something, if it is safe to do so.", "<b>Reach out</b> to the person being targeted to support them.", "<b>Tell a trusted adult</b> about the situation.", "<b>Report or flag</b> the post to the website or app.", "<b>Raise awareness</b> about hate speech at school or in your community."],
+    p: ["You don't have to do all of these, and you don't have to be brave in public. A private message saying “That wasn't OK, I'm here for you” is being an upstander too."],
+    box: { t: "Your turn", x: "At the end of this lesson you will work through both dilemmas, then make an upstander plan with your family." } }
+]
+};
 
 </script>
   <script>/* app.js */
@@ -1022,8 +1305,11 @@ window.PAGES = {"L1-homework": {"pages": 1, "w": 1100, "h": 1424}, "L1-slides": 
   }
   document.addEventListener("keydown", e => {
     if (inField(e) || !["ArrowLeft", "ArrowRight", "PageUp", "PageDown"].includes(e.key)) return;
-    const v = document.querySelector(".viewer.big") || document.querySelector(".overlay [data-viewer]") || (!document.querySelector(".overlay") && view.querySelector("[data-viewer]"));
-    if (!v || !v._step) return; e.preventDefault(); v._step(e.key === "ArrowLeft" || e.key === "PageUp" ? -1 : 1);
+    const back = e.key === "ArrowLeft" || e.key === "PageUp";
+    const v = document.querySelector(".viewer.big") || document.querySelector(".overlay [data-viewer]");
+    if (v && v._step) { e.preventDefault(); return v._step(back ? -1 : 1); }
+    if (document.querySelector(".overlay")) return;
+    if (B.root && document.body.contains(B.root)) { e.preventDefault(); turnTo(B.i + (back ? -1 : 1)); }
   });
   function openSheet(doc) {
     const m = modal(`<div class="row between"><h2>${esc(doc.label)}</h2><button class="btn line sm" data-close>Close</button></div><div class="mt">${viewerHTML([doc])}</div>`, "wide sheetview");
@@ -1032,30 +1318,139 @@ window.PAGES = {"L1-homework": {"pages": 1, "w": 1100, "h": 1424}, "L1-slides": 
 
   /* ---------------- lesson ---------------- */
   function lockedMsg(text) { exitFocus(); view.innerHTML = `<a class="back" href="#home">← All lessons</a><h1>Not open yet</h1><p class="lede">${text}</p><a class="btn mt" href="#home">Back to lessons</a>`; }
+  /* ---------------- lesson reader (book with page turns; tasks are the last pages) ---------------- */
+  const B = { l: null, pages: [], i: 0, root: null };
+  const pageKey = lid => `dc8_page_${S.preview ? "preview_" : ""}${S.state.user.email}_${lid}`;
+  let wantPage = null;
+  function bookPages(l) {
+    const pg = [{ type: "cover", title: "Introduction" }];
+    ((window.BOOK || {})[l.id] || []).forEach((r, i) => pg.push({ type: "read", r, title: r.h }));
+    pg.push({ type: "review", title: "Key words recap" });
+    l.tasks.forEach(t => pg.push({ type: "task", id: t.id, title: t.title, kind: t.kind }));
+    pg.push({ type: "end", title: "Lesson checklist" });
+    return pg;
+  }
+  function slideBox(l, n, cls) {
+    const key = keyOf((l.files || {}).slides), m = PG[key]; if (!m || !n) return "";
+    const y = m.pages > 1 ? ((n - 1) / (m.pages - 1) * 100) + "%" : "0%";
+    return `<figure class="mag-fig ${cls || ""}"><div class="slide" style="background-image:url('${esc(C.MATERIALS + key)}.jpg');background-size:100% ${m.pages * 100}%;background-position:0 ${y};aspect-ratio:${m.w}/${m.h}"></div><figcaption>Lesson ${l.num} slides · slide ${n}</figcaption></figure>`;
+  }
+  function termsHTML(t) { return t && t.length ? `<dl class="terms">${t.map(x => `<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl>` : ""; }
+  /* book.js is our own content; it uses <b>/<i> only */
+  const rich = s => esc(s).replace(/&lt;(\/?)(b|i)&gt;/g, "<$1$2>");
+  function pageHTML(l, pg, i) {
+    const run = `<div class="leaf-run"><span>Lesson ${l.num} · ${esc(l.title)}</span><span>${i + 1} / ${B.pages.length}</span></div>`;
+    if (pg.type === "cover") {
+      return `${run}<div class="cover">${slideBox(l, 1, "cover-fig")}<div class="cover-text"><div class="kicker">Lesson ${l.num}</div><h1>${esc(l.title)}</h1><p class="cover-q">${esc(l.question)}</p>
+        <h3>In this lesson you will</h3><ol>${l.objectives.map(o => `<li>${esc(o)}</li>`).join("")}</ol>
+        <button type="button" class="btn mt" data-turn="1">Start reading &rsaquo;</button></div></div>`;
+    }
+    if (pg.type === "read") {
+      const r = pg.r, flip = i % 2 === 0 ? "flip" : "";
+      return `${run}<div class="mag ${flip}">${slideBox(l, r.s)}<div class="mag-text"><div class="kicker">${esc(r.k || "")}</div><h2 class="mag-h">${esc(r.h)}</h2>${r.d ? `<p class="deck">${esc(r.d)}</p>` : ""}
+        ${termsHTML(r.terms)}${(r.p || []).map((x, j) => `<p class="${j === 0 ? "drop" : ""}">${rich(x)}</p>`).join("")}
+        ${r.li ? `<ul class="mag-list">${r.li.map(x => `<li>${rich(x)}</li>`).join("")}</ul>` : ""}
+        ${r.box ? `<aside class="mag-box"><b>${esc(r.box.t)}</b><p>${rich(r.box.x)}</p></aside>` : ""}
+        ${r.q ? `<div class="think"><span>Stop and think</span><p>${rich(r.q)}</p></div>` : ""}</div></div>`;
+    }
+    if (pg.type === "review") {
+      const firstTask = B.pages.findIndex(x => x.type === "task");
+      return `${run}<div class="kicker">Review</div><h2 class="mag-h">Key words recap</h2><p class="deck">Check that you can explain each of these in your own words before you start your work.</p>
+        <div class="vocab-grid">${l.vocab.map(v => `<div class="vocab-card"><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div>`).join("")}</div>
+        <div class="mag-box mt-l"><b>Now it's your turn</b><p>The next ${l.tasks.length} pages are your work for this lesson. Complete each one on this page and submit it to ${esc(T)}. ${LS[LS.indexOf(l) + 1] ? `Lesson ${l.num + 1}` : "The final task"} opens when all of them are submitted.</p>
+        <ol class="todo">${l.tasks.map((t, k) => `<li><button type="button" class="btn link" data-turn="${firstTask + k}">${esc(t.title)}</button> <span class="small muted">${esc(t.kind)}</span> ${taskStatus(t.id)}</li>`).join("")}</ol></div>`;
+    }
+    if (pg.type === "task") {
+      const t = TASKS[pg.id], doc = taskDoc(t);
+      return `${run}<div class="kicker">Your work · ${esc(t.kind)}</div><h2 class="mag-h">${esc(t.title)}</h2><p class="deck">${esc(t.intro)}</p>
+        ${doc ? `<details class="orig"><summary>Show the original ${esc(doc.label.toLowerCase())}</summary><div class="orig-body">${viewerHTML([doc])}</div></details>` : ""}
+        <div class="task-slot" data-task="${t.id}"></div>`;
+    }
+    const idx = LS.indexOf(l), next = LS[idx + 1], inf = lInfo(l.id);
+    const left = l.tasks.filter(t => !tDone(t.id));
+    return `${run}<div class="end-page"><div class="kicker">Lesson ${l.num}</div><h2 class="mag-h">${inf.done ? "Lesson complete" : "Almost there"}</h2>
+      ${inf.done ? `<p class="deck">You've read the lesson and submitted all your work. ${esc(T)} can see everything you sent.</p>
+        ${next ? `<button type="button" class="btn" data-go="#lesson/${next.id}">Continue to Lesson ${next.num}: ${esc(next.title)} &rsaquo;</button>` : `<button type="button" class="btn" data-go="#final">Go to the final task &rsaquo;</button>`}`
+      : `<p class="deck">Submit ${left.length === 1 ? "this task" : "these tasks"} to open ${next ? `Lesson ${next.num}` : "the final task"}:</p>
+        <ul class="todo">${left.map(t => `<li><button type="button" class="btn link" data-turn="${B.pages.findIndex(x => x.id === t.id)}">${esc(t.title)}</button> ${taskStatus(t.id)}</li>`).join("")}</ul>`}
+      <button type="button" class="btn line mt-l" data-go="#home">Back to all lessons</button></div>`;
+  }
+  function railHTML(l) {
+    return `<div class="rail-box"><h3>Contents</h3><ol class="contents">${B.pages.map((pg, i) => {
+      const st = pg.type === "task" ? (tDone(pg.id) ? `<em class="ok">Submitted</em>` : tState(pg.id) && tState(pg.id).status === "returned" ? `<em class="ret">Redo</em>` : `<em class="todo-t">To do</em>`) : "";
+      const sec = pg.type === "task" && B.pages[i - 1].type !== "task" ? `<li class="sec-h">Your work</li>` : pg.type === "read" && B.pages[i - 1].type === "cover" ? `<li class="sec-h">Reading</li>` : "";
+      return `${sec}<li><button type="button" data-turn="${i}" class="${i === B.i ? "on" : ""}"><span class="pn">${i + 1}</span><span class="pt">${esc(pg.title)}</span>${st}</button></li>`;
+    }).join("")}</ol></div>`;
+  }
   function vLesson(id) {
     const l = LS.find(x => x.id === id); if (!l) return go("#home");
     const inf = lInfo(id), idx = LS.indexOf(l);
     if (!inf.open) return lockedMsg(`Finish every task in Lesson ${idx} first. Lesson ${l.num} opens straight after.`);
     enterFocus("Lesson " + l.num);
-    const docs = lessonDocs(l);
-    const next = LS[idx + 1];
+    B.l = l; B.pages = bookPages(l);
+    let start = wantPage; wantPage = null;
+    if (start == null) { const saved = parseInt(store.get(pageKey(l.id)), 10); start = isNaN(saved) ? 0 : saved; }
+    B.i = Math.max(0, Math.min(B.pages.length - 1, start));
     view.innerHTML = `<a class="back" href="#home">← All lessons</a>
-      <div class="lesson"><article>
-        <div class="lesson-head"><div class="kicker">Lesson ${l.num}</div><h1>${esc(l.title)}</h1><div class="q">${esc(l.question)}</div></div>
-        ${viewerHTML(docs)}
-        <div class="prose">
-          <div class="learn-grid"><section><h2>What you'll learn</h2><ol>${l.objectives.map(o => `<li>${esc(o)}</li>`).join("")}</ol></section>
-          <section><h2>Key words</h2><div class="vocab-grid">${l.vocab.map(v => `<div class="vocab-card"><b>${esc(v[0])}</b><span>${esc(v[1])}</span></div>`).join("")}</div></section></div>
-          <div class="sec-grid">${l.sections.map(s => `<section class="sec-card"><h2>${esc(s.h)}</h2>${s.p ? `<p>${esc(s.p)}</p>` : ""}${s.list ? `<ul>${s.list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</section>`).join("")}</div>
-          ${inf.done ? `<hr class="rule"><p><b>Lesson complete.</b> ${next ? `<a href="#lesson/${next.id}">Continue to Lesson ${next.num}: ${esc(next.title)}</a>` : `<a href="#final">Go to the final task</a>`}</p>` : ""}
-        </div></article>
-      <aside class="rail">
-        <div class="rail-box"><h3>To complete</h3><ol class="req">${l.tasks.map(t => `<li><a href="#task/${t.id}">${esc(t.title)}</a><small>${esc(t.kind)}</small>${taskStatus(t.id)}</li>`).join("")}</ol>
-          <p class="small muted mt-s" style="margin:0">Submit all of these to open ${next ? `Lesson ${next.num}` : "the final task"}.</p></div>
-        ${docs.length ? `<div class="rail-box files"><h3>Lesson materials</h3>${docs.map((d, i) => `<button type="button" class="mat" data-mat="${i}"><b>${esc(d.label)}</b><small>${PG[d.key].pages} page${PG[d.key].pages > 1 ? "s" : ""}</small></button>`).join("")}<p class="small muted" style="margin:8px 0 0">Shown on this page above the lesson notes.</p></div>` : ""}
-      </aside></div>`;
-    const vw = mountViewer(view, docs);
-    view.querySelectorAll("[data-mat]").forEach(b => b.onclick = () => { if (!vw) return; vw._doc(+b.dataset.mat); vw.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); });
+      <div class="lesson reader"><div class="book-col">
+        <div class="book-bar"><button type="button" class="btn line sm" data-step="-1">&lsaquo; Previous</button><div class="book-prog"><i></i></div><span class="book-count"></span><button type="button" class="btn sm" data-step="1">Next &rsaquo;</button></div>
+        <div class="book"></div>
+        <div class="book-nav"><button type="button" class="pager prev" data-step="-1"><small>&lsaquo; Previous page</small><b></b></button><button type="button" class="pager next" data-step="1"><small>Next page &rsaquo;</small><b></b></button></div>
+      </div><aside class="rail" id="bookRail"></aside></div>`;
+    B.root = view.querySelector(".reader");
+    B.root.addEventListener("click", e => {
+      const t = e.target.closest("[data-step],[data-turn],[data-go]"); if (!t || t.disabled) return;
+      if (t.closest("[data-viewer]")) return;
+      if (t.dataset.step) turnTo(B.i + +t.dataset.step);
+      else if (t.dataset.turn) turnTo(+t.dataset.turn);
+      else if (t.dataset.go) go(t.dataset.go);
+    });
+    turnTo(B.i, true);
+  }
+  function fillLeaf(leaf, i) {
+    leaf.innerHTML = pageHTML(B.l, B.pages[i], i);
+    const pg = B.pages[i];
+    if (pg.type === "task") {
+      renderTask(leaf.querySelector(".task-slot"), pg.id);
+      const d = leaf.querySelector("details.orig"); if (d) d.addEventListener("toggle", () => { if (d.open && !d._m) { d._m = 1; mountViewer(d, [taskDoc(TASKS[pg.id])]); } });
+    }
+  }
+  function bookChrome() {
+    const n = B.pages.length, i = B.i, root = B.root; if (!root) return;
+    root.querySelectorAll("[data-step='-1']").forEach(b => b.disabled = i === 0);
+    root.querySelectorAll("[data-step='1']").forEach(b => b.disabled = i === n - 1);
+    root.querySelector(".book-count").textContent = `Page ${i + 1} of ${n}`;
+    root.querySelector(".book-prog i").style.width = ((i + 1) / n * 100) + "%";
+    root.querySelector(".pager.prev b").textContent = i > 0 ? B.pages[i - 1].title : "";
+    root.querySelector(".pager.next b").textContent = i < n - 1 ? B.pages[i + 1].title : "";
+    $("#bookRail").innerHTML = railHTML(B.l);
+    FM.page = `Lesson ${B.l.num} · ${B.pages[i].title}`;
+    store.set(pageKey(B.l.id), String(i));
+  }
+  function turnTo(n, instant) {
+    if (!B.root || !document.body.contains(B.root)) return;
+    n = Math.max(0, Math.min(B.pages.length - 1, n));
+    const book = B.root.querySelector(".book"), old = book.querySelector(".leaf:not(.going)");
+    if (n === B.i && old && !instant) return;
+    const fwd = n > B.i; B.i = n;
+    const nw = document.createElement("div"); nw.className = "leaf";
+    book.querySelectorAll(".leaf.going").forEach(x => x.remove());
+    if (instant || reduceMotion || !old) { book.innerHTML = ""; book.appendChild(nw); fillLeaf(nw, n); bookChrome(); return; }
+    const top = book.getBoundingClientRect().top; if (top < 70) window.scrollTo({ top: window.scrollY + top - 90, behavior: "smooth" });
+    old.classList.add("going");
+    if (fwd) { book.insertBefore(nw, old); fillLeaf(nw, n); old.classList.add("flip-out"); }
+    else { book.appendChild(nw); fillLeaf(nw, n); nw.classList.add("flip-in"); }
+    book.style.minHeight = Math.max(old.offsetHeight, nw.offsetHeight) + "px";
+    book.classList.add("turning");
+    const done = () => { old.remove(); nw.classList.remove("flip-in"); book.style.minHeight = ""; book.classList.remove("turning"); };
+    (fwd ? old : nw).addEventListener("animationend", done, { once: true });
+    setTimeout(() => { if (document.body.contains(old)) done(); }, 1200);
+    bookChrome();
+  }
+  function refreshBook(msg) {
+    if (!B.root || !document.body.contains(B.root)) return;
+    const leaf = B.root.querySelector(".book .leaf:not(.going)"); if (leaf) fillLeaf(leaf, B.i);
+    bookChrome(); if (msg) toast(msg, 4000);
   }
 
   /* ---------------- task form ---------------- */
@@ -1119,44 +1514,41 @@ window.PAGES = {"L1-homework": {"pages": 1, "w": 1100, "h": 1424}, "L1-slides": 
       return `<dt>${n}. ${esc(f.label)}</dt><dd>${esc(v || "—")}</dd>`;
     }).join("")}</dl>`;
   }
-  function vTask(id, forceEdit) {
+  /* old task links (#task/L1-WS) open the matching page in the lesson reader */
+  function vTask(id) {
     const t = TASKS[id]; if (!t) return go("#home");
-    const l = t.lesson, inf = lInfo(l.id);
-    if (!inf.open) return lockedMsg(`This task belongs to Lesson ${l.num}, which isn't open yet.`);
-    enterFocus(t.title);
+    if (!lInfo(t.lesson.id).open) return lockedMsg(`This task belongs to Lesson ${t.lesson.num}, which isn't open yet.`);
+    wantPage = bookPages(t.lesson).findIndex(x => x.id === id);
+    location.replace("#lesson/" + t.lesson.id);
+  }
+  function renderTask(slot, id, forceEdit) {
+    const t = TASKS[id], l = t.lesson, q = s => slot.querySelector(s);
     if (S.preview && tState(id) && tState(id).answers === null && tState(id).id) {
-      view.innerHTML = `<p class="muted"><span class="spinner"></span> Loading their answers…</p>`;
-      adminApi("adminSubmission", { id: tState(id).id }).then(r => { tState(id).answers = r.answers || {}; vTask(id, forceEdit); }).catch(e => { tState(id).answers = {}; toast(e.message); vTask(id, forceEdit); });
+      slot.innerHTML = `<p class="muted"><span class="spinner"></span> Loading their answers…</p>`;
+      adminApi("adminSubmission", { id: tState(id).id }).then(r => { tState(id).answers = r.answers || {}; renderTask(slot, id, forceEdit); }).catch(e => { tState(id).answers = {}; toast(e.message); renderTask(slot, id, forceEdit); });
       return;
     }
     const prev = tState(id), editing = forceEdit || !prev || prev.status === "returned";
     let draft = null; try { draft = JSON.parse(store.get(draftKey(id)) || "null"); } catch (e) { }
     const vals = draft || (prev && prev.answers) || {};
-    const tdoc = taskDoc(t);
-    const rail = `<aside class="rail">${tdoc ? `<div class="rail-box"><h3>Original ${esc(tdoc.label.toLowerCase())}</h3><button type="button" class="sheet-thumb" id="seeSheet" style="background-image:url('${esc(C.MATERIALS + tdoc.key)}.jpg');background-size:100% ${PG[tdoc.key].pages * 100}%;aspect-ratio:${PG[tdoc.key].w}/${PG[tdoc.key].h}"><span>View the original</span></button></div>` : ""}<div class="rail-box"><h3>Lesson ${l.num} tasks</h3><ol class="req">${l.tasks.map(x => `<li class="${x.id === id ? "here" : ""}"><a href="#task/${x.id}">${esc(x.title)}</a><small>${esc(x.kind)}</small>${taskStatus(x.id)}</li>`).join("")}</ol></div>
-      <div class="rail-box"><h3>Key words</h3><dl class="vocab mini">${l.vocab.map(v => `<dt>${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join("")}</dl></div></aside>`;
-    const head = `<a class="back" href="#lesson/${l.id}">← Lesson ${l.num}: ${esc(l.title)}</a><div class="kicker">Lesson ${l.num} · ${esc(t.kind)}</div><h1>${esc(t.title)}</h1><p class="lede">${esc(t.intro)}</p>`;
     if (!editing) {
-      view.innerHTML = `${head}<div class="msg good">Submitted ${esc(fmt(prev.at))}. ${esc(T)} can see this.</div>
-        <div class="taskgrid"><div class="sheet">${renderAnswers(t, prev.answers)}${prev.files && prev.files.length ? `<p class="small mt">${prev.files.length} file(s) attached.</p>` : ""}
-        <div class="submitbar"><button class="btn line" id="edit">Edit and resubmit</button><a class="btn" href="#lesson/${l.id}">Back to the lesson</a></div></div>${rail}</div>`;
-      $("#edit").onclick = () => vTask(id, true);
-      if ($("#seeSheet")) $("#seeSheet").onclick = () => openSheet(tdoc);
+      slot.innerHTML = `<div class="msg good">Submitted ${esc(fmt(prev.at))}. ${esc(T)} can see this.</div>
+        <div class="sheet mt">${renderAnswers(t, prev.answers)}${prev.files && prev.files.length ? `<p class="small mt">${prev.files.length} file(s) attached.</p>` : ""}
+        <div class="submitbar"><button type="button" class="btn line" data-edit>Edit and resubmit</button><button type="button" class="btn" data-step="1">Next page &rsaquo;</button></div></div>`;
+      q("[data-edit]").onclick = () => renderTask(slot, id, true);
       return;
     }
-    view.innerHTML = `${head}
-      ${prev && prev.status === "returned" ? `<div class="msg bad"><b>Returned by ${esc(T)}.</b> ${prev.note ? esc(prev.note) : "Improve your answers and submit again."}</div>` : ""}
+    slot.innerHTML = `${prev && prev.status === "returned" ? `<div class="msg bad"><b>Returned by ${esc(T)}.</b> ${prev.note ? esc(prev.note) : "Improve your answers and submit again."}</div>` : ""}
       ${draft ? `<div class="msg">Your unsent answers from last time have been put back.</div>` : ""}
-      <div class="taskgrid"><form id="tf" class="sheet" novalidate>
+      <form class="sheet mt" novalidate>
         <div class="sec">${formHTML(t, vals)}</div>
-        <div class="field"><div class="lbl">Attach your paper worksheet <span class="muted small">(optional)</span></div><input type="file" id="files" accept="image/*,application/pdf" multiple><span class="hint">Photos or a PDF — up to 3 files, 10 MB each.</span></div>
-        <div id="msg"></div>
-        <div class="submitbar"><span class="small muted">Saved on this device as you type.</span><button class="btn" id="sub" type="submit">Submit to ${esc(T)}</button></div>
-      </form>${rail}</div>`;
-    const form = $("#tf"); let saveT = null;
-    if ($("#seeSheet")) $("#seeSheet").onclick = () => openSheet(tdoc);
-    $("#files").addEventListener("click", () => pauseFocus(60000));
-    $("#files").addEventListener("change", () => pauseFocus(1500));
+        <div class="field"><div class="lbl">Attach a photo of your paper copy <span class="muted small">(optional)</span></div><input type="file" data-files accept="image/*,application/pdf" multiple><span class="hint">Photos or a PDF, up to 3 files, 10 MB each.</span></div>
+        <div data-msg></div>
+        <div class="submitbar"><span class="small muted">Saved on this device as you type.</span><button class="btn" data-sub type="submit">Submit to ${esc(T)}</button></div>
+      </form>`;
+    const form = q("form"), fi = q("[data-files]"); let saveT = null;
+    fi.addEventListener("click", () => pauseFocus(60000));
+    fi.addEventListener("change", () => pauseFocus(1500));
     form.addEventListener("input", e => {
       const wc = e.target.name && form.querySelector(`[data-wc="${e.target.name}"]`);
       if (wc) { const f = t.fields.find(x => x.id === e.target.name); wc.textContent = `${words(e.target.value)} words · at least ${f.minWords}`; }
@@ -1165,20 +1557,19 @@ window.PAGES = {"L1-homework": {"pages": 1, "w": 1100, "h": 1424}, "L1-slides": 
     form.onsubmit = async e => {
       e.preventDefault();
       if (S.state.user.status === "locked") return;
-      const a = collect(t, form); if (!validate(t, a, form)) return toast("Some answers still need work — see the red notes.");
-      const picked = [...$("#files").files].slice(0, 3);
+      const a = collect(t, form); if (!validate(t, a, form)) return toast("Some answers still need work. See the red notes.");
+      const picked = [...fi.files].slice(0, 3);
       for (const f of picked) if (f.size > 10 * 1024 * 1024) return toast(`"${f.name}" is larger than 10 MB.`);
       if (!(await confirmBox("Submit this task?", `${esc(T)} will be able to read your answers. You can still edit and resubmit afterwards.`, "Submit"))) return;
-      const b = $("#sub"); busy(b, true, "Sending…");
+      const b = q("[data-sub]"); busy(b, true, "Sending…");
       try {
         const files = await Promise.all(picked.map(readFile));
         const r = await api("submitTask", { token: S.token, lesson: l.id, task: id, answers: a, files });
         const wasOpen = S.state.lessons.map(x => x.open), finalWas = S.state.final.open;
         S.state = r.state; store.del(draftKey(id));
         const unlocked = S.state.lessons.findIndex((x, i) => x.open && !wasOpen[i]);
-        toast(unlocked >= 0 ? `Submitted. Lesson ${unlocked + 1} is now open.` : (!finalWas && S.state.final.open) ? "Submitted. The final task is now open." : "Submitted.", 4000);
-        go("#lesson/" + l.id);
-      } catch (er) { busy(b, false); if (er.auth) return logout(); $("#msg").innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
+        refreshBook(unlocked >= 0 ? `Submitted. Lesson ${unlocked + 1} is now open.` : (!finalWas && S.state.final.open) ? "Submitted. The final task is now open." : "Submitted.");
+      } catch (er) { busy(b, false); if (er.auth) return logout(); q("[data-msg]").innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
     };
   }
   function readFile(file) {
