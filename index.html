@@ -415,7 +415,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 14 · tablet keyboard fix</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 15 · video full screen fix</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1745,8 +1745,11 @@ window.QR = (function () {
      Those are never counted. Only a real switch to another app or tab (page hidden for over a second) is. */
   let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {
-    if (!TOUCH) { if (document.visibilityState === "hidden") strike("Left the page or switched tabs"); return; }
-    if (document.visibilityState === "hidden") { hiddenAt = Date.now(); return; }
+    if (!TOUCH) { if (document.visibilityState === "hidden" && !videoFS) strike("Left the page or switched tabs"); return; }
+    if (document.visibilityState === "hidden") {
+      /* iPad/iPhone play videos full screen in their own player, which hides the page: not a warning */
+      hiddenAt = isVideoEl(document.activeElement) || videoFS ? 0 : Date.now(); return;
+    }
     const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
     if (away > 1200) { FM.last = 0; strike("Left the page or switched apps"); }
   });
@@ -1755,7 +1758,19 @@ window.QR = (function () {
     const ae = document.activeElement; if (ae && /^(IFRAME|INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;  /* lesson video or an answer box */
     if (FM.on && !document.hasFocus() && document.visibilityState === "visible") strike("Clicked outside the page");
   }, 400));
-  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (FM.on && !fsEl()) { if (Date.now() >= FM.pause) strike("Exited full screen"); showGate(); } }));
+  /* A lesson video going full screen (or coming back out of it) is not leaving the page. */
+  let videoFS = false;
+  const isVideoEl = el => !!el && /^(IFRAME|VIDEO)$/.test(el.tagName);
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+    const el = fsEl();
+    if (isVideoEl(el)) { videoFS = true; $("#gate").hidden = true; return; }
+    if (videoFS) {
+      videoFS = false;
+      if (FM.on && !el) showGate("Back to the lesson", "You've closed the video's full screen. Press the button to carry on in full screen. This is not a warning.");
+      return;
+    }
+    if (FM.on && !el) { if (Date.now() >= FM.pause) strike("Exited full screen"); showGate(); }
+  }));
   window.addEventListener("beforeprint", () => strike("Tried to print the page"));
   window.addEventListener("beforeunload", e => { unloading = true; if (FM.on || (F.rec && F.rec.state === "recording")) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -2162,7 +2177,7 @@ window.QR = (function () {
     B.root = view.querySelector(".reader");
     B.root.addEventListener("click", e => {
       const yt = e.target.closest("[data-yt]");
-      if (yt) { const f = document.createElement("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`; f.title = yt.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin"; yt.replaceWith(f); return; }
+      if (yt) { const f = document.createElement("iframe"); f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.dataset.yt)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`; f.title = yt.dataset.title; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.setAttribute("webkitallowfullscreen", ""); f.referrerPolicy = "strict-origin-when-cross-origin"; yt.replaceWith(f); return; }
       const t = e.target.closest("[data-step],[data-turn],[data-go]"); if (!t || t.disabled) return;
       if (t.closest("[data-viewer]")) return;
       if (t.dataset.step) turnTo(B.i + +t.dataset.step);
