@@ -415,7 +415,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 16 · gentler on tablets</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 17 · fair warnings</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1549,6 +1549,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
+  const SITE_VERSION = 17;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1727,7 +1728,7 @@ window.QR = (function () {
     if (unloading) return;
     stopRecordingIfAny();
     try {
-      const r = await api("violation", { token: S.token, reason, page: FM.page });
+      const r = await api("violation", { token: S.token, reason, page: `${FM.page} · ${TOUCH ? "tablet" : "computer"} · v${SITE_VERSION}`, v: SITE_VERSION });
       Object.assign(S.state.user, { strikes: r.strikes, status: r.status, lockReason: r.lockReason, maxWarnings: r.maxWarnings });
       focusCount(); applyLock(r.status, r.lockReason);
       if (S.preview) showGate(`Student view: warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. A student would get this warning here${r.strikes >= r.maxWarnings ? ", and their screen would now lock" : ""}. Nothing was recorded because this is the student view.`);
@@ -1863,6 +1864,17 @@ window.QR = (function () {
       $("#lockText").textContent = reason === "auto" ? `You left the lesson page ${(S.state && S.state.user.maxWarnings) || 3} times, so your screen was locked. ${T} has been told and can unlock it.` : `${T} has paused your screen. Please look up and listen.`;
     }
   }
+  /* Keep every open copy of the site up to date: tabs left open on iPads keep running old code
+     until they reload, so check for a newer version every few minutes and reload by itself. */
+  async function checkUpdate() {
+    if (document.visibilityState !== "visible" || (F.rec && F.rec.state === "recording") || document.querySelector(".overlay")) return;
+    try {
+      const t = await (await fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store", credentials: "omit" })).text();
+      const m = t.match(/const SITE_VERSION = (\d+);/);
+      if (m && +m[1] > SITE_VERSION) { unloading = true; toast("Updating the website…"); setTimeout(() => location.reload(), 800); }
+    } catch (e) { }
+  }
+  setInterval(checkUpdate, 3 * 60e3); setTimeout(checkUpdate, 20e3);
   function startPoll() {
     stopPoll();
     pollId = setInterval(async () => {
