@@ -411,7 +411,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 11 · QR codes</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 12 · admin password reset</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1891,7 +1891,17 @@ window.QR = (function () {
       body.innerHTML = `<form id="f" novalidate><p class="small muted mt">Administrator access for ${esc(T)} only.</p>
         <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="username"></div>
         <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password"></div>
-        <div id="msg"></div><button class="btn mt" style="width:100%" id="go">Sign in</button></form>`;
+        <div id="msg"></div><button class="btn mt" style="width:100%" id="go">Sign in</button>
+        <p class="small mt center"><button type="button" class="btn link" id="forgot">Forgot password?</button></p></form>`;
+      $("#forgot").onclick = async () => {
+        const em = $("#em").value.trim();
+        if (!em) { $("#msg").innerHTML = `<div class="msg bad">Type your administrator email first, then press Forgot password.</div>`; return; }
+        if (!(await confirmBox("Email a temporary password?", `A temporary password will be sent to the administrator's email inbox. It works once, for 30 minutes. Your current password keeps working until you use it.`, "Send email"))) return;
+        const b = $("#forgot"); b.disabled = true;
+        try { await api("adminForgot", { email: em }); $("#msg").innerHTML = `<div class="msg good">If that is the administrator email, a temporary password is on its way. Check your inbox (and spam), then sign in with it here.</div>`; }
+        catch (er) { $("#msg").innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
+        b.disabled = false;
+      };
       $("#f").onsubmit = async e => {
         e.preventDefault(); const b = $("#go"); busy(b, true, "Checking…");
         try { const r = await api("adminLogin", { email: $("#em").value, password: $("#pw").value }); S.admin = r.token; store.set("dc8_admin", r.token); S.adminMust = r.mustChange; go("#admin"); }
