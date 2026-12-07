@@ -415,7 +415,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 15 · video full screen fix</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 16 · gentler on tablets</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1683,13 +1683,17 @@ window.QR = (function () {
   /* Tablets and phones: Safari on iPad blocks the on-screen keyboard in full screen and drops out of
      full screen when the keyboard opens, so full screen is not used there. Leaving the page is still recorded. */
   const UA = navigator.userAgent || "";
-  const TOUCH = /iPad|iPhone|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && (navigator.maxTouchPoints || 0) > 1);
+  const coarse = !!(window.matchMedia && window.matchMedia("(any-pointer: coarse)").matches);
+  /* iPads (incl. "desktop" mode), Android tablets (incl. desktop mode) and other touch screens */
+  const TOUCH = /iPad|iPhone|iPod|Android/i.test(UA) || ((navigator.maxTouchPoints || 0) > 0 && (/Macintosh|Linux|CrOS/.test(UA) || coarse));
+  const TABLET_AWAY_MS = 10000;  /* on tablets only time away of 10+ seconds counts (control centre, notifications, keyboard, video player, refresh are ignored) */
   if (TOUCH) document.documentElement.classList.add("touch");
   const fsOK = () => !TOUCH && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
   /* A refresh is not a warning: once the page starts to reload, nothing that follows is counted.
      The flag clears as soon as the student touches or types on the page again (e.g. they cancelled the reload). */
-  let unloading = false;
+  let unloading = false, hiddenAt = 0;
   window.addEventListener("pagehide", () => { unloading = true; });
+  window.addEventListener("pageshow", e => { if (e.persisted) { unloading = false; hiddenAt = 0; } });
   ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, () => { unloading = false; }, true));
   function reqFS() { const d = document.documentElement; const p = d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null; return p && p.catch ? p.catch(() => { }) : Promise.resolve(); }
   function pauseFocus(ms) { FM.pause = Date.now() + (ms || 4000); }
@@ -1697,6 +1701,7 @@ window.QR = (function () {
     FM.page = page;
     if (!FM.on) { FM.on = true; FM.last = Date.now(); document.body.classList.add("focus"); }
     $("#focusBar").hidden = false; focusCount();
+    if (TOUCH) $("#focusBar .in span").innerHTML = "<b>Focus mode is on.</b> Stay in this lesson. Scrolling, the keyboard, videos and refreshing are fine; leaving for another app or tab is recorded.";
     if (fsOK() && !fsEl()) { reqFS().then(() => { if (FM.on && !fsEl()) showGate(); }); setTimeout(() => { if (FM.on && fsOK() && !fsEl()) showGate(); }, 600); }
   }
   function exitFocus() {
@@ -1743,7 +1748,6 @@ window.QR = (function () {
   }, true);
   /* Tablets/phones: the on-screen keyboard, autocorrect bar and dictation can briefly take focus from the page.
      Those are never counted. Only a real switch to another app or tab (page hidden for over a second) is. */
-  let hiddenAt = 0;
   document.addEventListener("visibilitychange", () => {
     if (!TOUCH) { if (document.visibilityState === "hidden" && !videoFS) strike("Left the page or switched tabs"); return; }
     if (document.visibilityState === "hidden") {
@@ -1751,7 +1755,7 @@ window.QR = (function () {
       hiddenAt = isVideoEl(document.activeElement) || videoFS ? 0 : Date.now(); return;
     }
     const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
-    if (away > 1200) { FM.last = 0; strike("Left the page or switched apps"); }
+    if (away > TABLET_AWAY_MS && !unloading) { FM.last = 0; strike(`Left the page for ${Math.round(away / 1000)} seconds`); }
   });
   window.addEventListener("blur", () => setTimeout(() => {
     if (TOUCH) return;  /* keyboard pop-ups on tablets fire blur; leaving is caught by the check above */
