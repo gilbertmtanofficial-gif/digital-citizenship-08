@@ -401,6 +401,10 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 }
 @media (max-width: 860px) { .qr-present-in { grid-template-columns: 1fr; text-align: center; } .qr-present-code svg { width: 80vw; } }
 
+/* tablets: make sure answer boxes always accept typing */
+html.touch body.focus input, html.touch body.focus textarea, html.touch body.focus select, html.touch body.focus [contenteditable] { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+html.touch textarea.input, html.touch input.input { font-size: 16px; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -411,7 +415,7 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 12 · admin password reset</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 13 · tablet typing fix</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1676,7 +1680,17 @@ window.QR = (function () {
   /* ================= FOCUS MODE (lesson, task and final pages) ================= */
   const FM = { on: false, pause: 0, last: 0, page: "" };
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const fsOK = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  /* Tablets and phones: Safari on iPad blocks the on-screen keyboard in full screen and drops out of
+     full screen when the keyboard opens, so full screen is not used there. Leaving the page is still recorded. */
+  const UA = navigator.userAgent || "";
+  const TOUCH = /iPad|iPhone|iPod|Android/i.test(UA) || (/Macintosh/.test(UA) && (navigator.maxTouchPoints || 0) > 1);
+  if (TOUCH) document.documentElement.classList.add("touch");
+  const fsOK = () => !TOUCH && !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  /* A refresh is not a warning: once the page starts to reload, nothing that follows is counted.
+     The flag clears as soon as the student touches or types on the page again (e.g. they cancelled the reload). */
+  let unloading = false;
+  window.addEventListener("pagehide", () => { unloading = true; });
+  ["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, () => { unloading = false; }, true));
   function reqFS() { const d = document.documentElement; const p = d.requestFullscreen ? d.requestFullscreen() : d.webkitRequestFullscreen ? d.webkitRequestFullscreen() : null; return p && p.catch ? p.catch(() => { }) : Promise.resolve(); }
   function pauseFocus(ms) { FM.pause = Date.now() + (ms || 4000); }
   function enterFocus(page) {
@@ -1702,7 +1716,10 @@ window.QR = (function () {
   $("#gateBtn").onclick = () => { FM.last = Date.now(); reqFS().then(() => { if (fsEl() || !fsOK()) $("#gate").hidden = true; }); if (!fsOK()) $("#gate").hidden = true; };
   async function strike(reason) {
     if (!FM.on || !S.token || !S.state || S.state.user.status === "locked") return;
+    if (unloading) return;
     const now = Date.now(); if (now < FM.pause || now - FM.last < 2000) return; FM.last = now;
+    await new Promise(r => setTimeout(r, 300));
+    if (unloading) return;
     stopRecordingIfAny();
     try {
       const r = await api("violation", { token: S.token, reason, page: FM.page });
@@ -1731,7 +1748,7 @@ window.QR = (function () {
   }, 400));
   ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (FM.on && !fsEl()) { if (Date.now() >= FM.pause) strike("Exited full screen"); showGate(); } }));
   window.addEventListener("beforeprint", () => strike("Tried to print the page"));
-  window.addEventListener("beforeunload", e => { if (FM.on || (F.rec && F.rec.state === "recording")) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", e => { unloading = true; if (FM.on || (F.rec && F.rec.state === "recording")) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------------- router ---------------- */
   /* page transitions: fade out, then slide in (forward = from the right, back = from the left) */
