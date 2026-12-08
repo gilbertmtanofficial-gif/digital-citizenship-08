@@ -405,6 +405,11 @@ details.orig .orig-body { padding: 0 12px 12px; } details.orig .viewer { margin:
 html.touch body.focus input, html.touch body.focus textarea, html.touch body.focus select, html.touch body.focus [contenteditable] { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
 html.touch textarea.input, html.touch input.input { font-size: 16px; }
 
+/* teacher accounts */
+.cls-picks { display: flex; flex-wrap: wrap; gap: 6px 14px; } .cls-picks label { display: inline-flex; gap: 6px; align-items: center; font-size: 14.5px; cursor: pointer; }
+.cls-picks.sm label { font-size: 13px; } .cls-picks input { accent-color: var(--navy); width: 16px; height: 16px; }
+.badge { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -415,7 +420,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 17 · fair warnings</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 18 · teacher accounts</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -429,6 +434,7 @@ window.CONFIG = {
 
   ADMIN_EMAIL: "gilbertmtanofficial@gmail.com",
   STUDENT_DOMAIN: "stu.vinschool.edu.vn",
+  TEACHER_DOMAIN: "vinschool.edu.vn",
   CLASSES: ["8B01", "8B02", "8B03", "8B04", "8B05", "8B06", "8B07", "8B08"],
   TEACHER: "Mr. Gilbert",
 
@@ -1549,7 +1555,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 17;
+  const SITE_VERSION = 18;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1559,6 +1565,7 @@ window.QR = (function () {
     del: k => { try { localStorage.removeItem(k); } catch (e) { } }
   };
   const TASKS = {}; LS.forEach(l => l.tasks.forEach(t => { TASKS[t.id] = Object.assign({ lesson: l }, t); }));
+  const isAdminRole = () => (S.A && S.A.d && S.A.d.me ? S.A.d.me.role : store.get("dc8_role") || "admin") === "admin";
   const S = { token: store.get("dc8_token"), state: null, admin: store.get("dc8_admin"), A: null };
   let pollId = null;
 
@@ -1818,7 +1825,7 @@ window.QR = (function () {
     if (r === "join") { exitFocus(); header(); return vJoin(a); }
     if (!S.token) {
       exitFocus(); header();
-      if (r === "login" && a === "teacher") return vLogin("teacher");
+      if (r === "login" && (a === "teacher" || a === "staff-new")) return vLogin(a);
       if (!store.get("dc8_invite")) return vNoInvite();
       return vLogin(r === "login" ? a : null);
     }
@@ -1837,7 +1844,7 @@ window.QR = (function () {
     const tr = $("#topRight");
     if (S.preview) tr.innerHTML = `<div class="who"><b>${esc(S.state.user.name)}</b><br>${esc(S.state.user.cls)}</div><button class="btn sm" id="pvExit">Back to admin</button>`;
     else if (S.state && S.token) tr.innerHTML = `<div class="who"><b>${esc(S.state.user.name)}</b><br>${esc(S.state.user.cls)}</div><button class="btn line sm" id="pwBtn">Password</button><button class="btn line sm" id="outBtn">Log out</button>`;
-    else if (S.admin && location.hash.startsWith("#admin")) tr.innerHTML = `<div class="who"><b>Administrator</b><br>${esc(T)}</div><button class="btn line sm" id="outBtn">Log out</button>`;
+    else if (S.admin && location.hash.startsWith("#admin")) tr.innerHTML = isAdminRole() ? `<div class="who"><b>Administrator</b><br>${esc(T)}</div><button class="btn line sm" id="outBtn">Log out</button>` : `<div class="who"><b>${esc(S.A && S.A.d ? S.A.d.me.name : "Teacher")}</b><br>Teacher</div><button class="btn line sm" id="outBtn">Log out</button>`;
     else tr.innerHTML = "";
     const o = $("#outBtn"); if (o) o.onclick = async () => { if (FM.on && !(await confirmBox("Log out?", "You are in the middle of a lesson or task.", "Log out"))) return; logout(); };
     const p = $("#pwBtn"); if (p) p.onclick = () => go("#password");
@@ -1846,8 +1853,8 @@ window.QR = (function () {
   function logout() {
     if (S.preview) return go("#admin");
     exitFocus();
-    if (location.hash.startsWith("#admin")) { S.admin = null; store.del("dc8_admin"); }
-    else { S.token = null; S.state = null; store.del("dc8_token"); stopPoll(); $("#lockScreen").hidden = true; }
+    if (location.hash.startsWith("#admin")) { S.admin = null; S.A = null; store.del("dc8_admin"); store.del("dc8_role"); return go("#login/teacher"); }
+    S.token = null; S.state = null; store.del("dc8_token"); stopPoll(); $("#lockScreen").hidden = true;
     go("#login");
   }
   async function boot() {
@@ -1911,7 +1918,7 @@ window.QR = (function () {
 
   async function vLogin(tab) {
     tab = tab || "login";
-    if (tab !== "teacher" && !invInfo()) {
+    if (tab !== "teacher" && tab !== "staff-new" && !invInfo()) {
       view.innerHTML = `<p class="muted"><span class="spinner"></span> Checking your invite link…</p>`;
       try { const r = await api("checkInvite", {}); store.set("dc8_inv_info", JSON.stringify({ group: r.group, isPublic: r.isPublic })); }
       catch (e) { if (e.invite) { store.del("dc8_invite"); return vNoInvite(e.message); } }
@@ -1921,7 +1928,7 @@ window.QR = (function () {
       <div class="auth-intro"><div class="kicker">Grade 8 · ${esc(T)}</div><h1>Digital Citizenship</h1>
         <p class="lede">Five lessons on living well with technology — your attention, your privacy, your digital footprint, your relationships, and standing up to hate online.</p>
         ${INV.group && tab !== "teacher" ? `<p class="invite-chip">Invite link: <b>${esc(INV.group)}</b></p>` : ""}<ol><li>Sign in with your ${INV.isPublic ? "email" : "school account"}.</li><li>Read each lesson and complete its worksheet and homework.</li><li>Each lesson opens once the one before it is finished.</li><li>Finish with a short recorded explanation.</li></ol></div>
-      <div class="panel"><div class="seg"><button data-t="login" class="${tab === "login" ? "on" : ""}">Sign in</button><button data-t="register" class="${tab === "register" ? "on" : ""}">New account</button><button data-t="teacher" class="${tab === "teacher" ? "on" : ""}">Teacher</button></div><div id="authBody"></div></div></div>`;
+      <div class="panel"><div class="seg"><button data-t="login" class="${tab === "login" ? "on" : ""}">Sign in</button><button data-t="register" class="${tab === "register" ? "on" : ""}">New account</button><button data-t="teacher" class="${tab === "teacher" || tab === "staff-new" ? "on" : ""}">Teacher</button></div><div id="authBody"></div></div></div>`;
     view.querySelectorAll(".seg button").forEach(b => b.onclick = () => go("#login/" + b.dataset.t));
     const body = $("#authBody");
     if (tab === "register") {
@@ -1944,15 +1951,38 @@ window.QR = (function () {
         try { const r = await api("register", { email: em, name: $("#nm").value, password: $("#pw").value }); signedIn(r); }
         catch (er) { busy(b, false); bad(esc(er.message)); }
       };
+    } else if (tab === "staff-new") {
+      body.innerHTML = `<form id="f" novalidate><p class="small muted mt">Teacher accounts need ${esc(T)}'s approval. After approval you'll see your classes, their progress and work, and your class invite links and QR codes.</p>
+        <div class="field"><label for="nm">Full name</label><input class="input" id="nm" autocomplete="name" maxlength="60"></div>
+        <div class="field"><label for="em">School email</label><input class="input" id="em" type="email" autocomplete="username" placeholder="name@${esc(C.TEACHER_DOMAIN || "vinschool.edu.vn")}"></div>
+        <div class="field"><div class="lbl">Classes you teach</div><div class="cls-picks">${C.CLASSES.map(c => `<label><input type="checkbox" value="${esc(c)}"> ${esc(c)}</label>`).join("")}</div></div>
+        <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="new-password"><span class="hint">At least 8 characters.</span></div>
+        <div class="field"><label for="pw2">Confirm password</label><input class="input" id="pw2" type="password" autocomplete="new-password"></div>
+        <div id="msg"></div><button class="btn mt" style="width:100%" id="go">Send request</button>
+        <p class="small mt center"><a href="#login/teacher">Back to sign in</a></p></form>`;
+      $("#f").onsubmit = async e => {
+        e.preventDefault(); const msg = $("#msg"), bad = t => msg.innerHTML = `<div class="msg bad">${t}</div>`;
+        const em = $("#em").value.trim().toLowerCase(), dom = C.TEACHER_DOMAIN || "vinschool.edu.vn", classes = [...view.querySelectorAll(".cls-picks input:checked")].map(x => x.value);
+        if ($("#nm").value.trim().length < 3) return bad("Enter your full name.");
+        if (!em.endsWith("@" + dom)) return bad(`Use your school email ending in @${esc(dom)}.`);
+        if (!classes.length) return bad("Tick at least one class you teach.");
+        if ($("#pw").value.length < 8) return bad("Use at least 8 characters for your password.");
+        if ($("#pw").value !== $("#pw2").value) return bad("The passwords don't match.");
+        const b = $("#go"); busy(b, true, "Sending…");
+        try { await api("teacherRegister", { email: em, name: $("#nm").value, classes, password: $("#pw").value });
+          body.innerHTML = `<div class="msg good mt"><b>Request sent.</b> ${esc(T)} has been told. You can sign in on the Teacher tab once your account is approved for ${esc(classes.join(", "))}.</div><p class="mt"><a class="btn line" href="#login/teacher">Back to sign in</a></p>`; }
+        catch (er) { busy(b, false); bad(esc(er.message)); }
+      };
     } else if (tab === "teacher") {
-      body.innerHTML = `<form id="f" novalidate><p class="small muted mt">Administrator access for ${esc(T)} only.</p>
+      body.innerHTML = `<form id="f" novalidate><p class="small muted mt">For teachers and the administrator. New teacher? <a href="#login/staff-new">Create a teacher account</a>.</p>
         <div class="field"><label for="em">Email</label><input class="input" id="em" type="email" autocomplete="username"></div>
         <div class="field"><label for="pw">Password</label><input class="input" id="pw" type="password" autocomplete="current-password"></div>
         <div id="msg"></div><button class="btn mt" style="width:100%" id="go">Sign in</button>
         <p class="small mt center"><button type="button" class="btn link" id="forgot">Forgot password?</button></p></form>`;
       $("#forgot").onclick = async () => {
         const em = $("#em").value.trim();
-        if (!em) { $("#msg").innerHTML = `<div class="msg bad">Type your administrator email first, then press Forgot password.</div>`; return; }
+        if (!em) { $("#msg").innerHTML = `<div class="msg bad">Type your email first, then press Forgot password.</div>`; return; }
+        if (em.toLowerCase() !== String(C.ADMIN_EMAIL).toLowerCase()) { $("#msg").innerHTML = `<div class="msg">Teachers: ask ${esc(T)} to reset your password. You'll get a temporary password and choose a new one when you sign in.</div>`; return; }
         if (!(await confirmBox("Email a temporary password?", `A temporary password will be sent to the administrator's email inbox. It works once, for 30 minutes. Your current password keeps working until you use it.`, "Send email"))) return;
         const b = $("#forgot"); b.disabled = true;
         try { await api("adminForgot", { email: em }); $("#msg").innerHTML = `<div class="msg good">If that is the administrator email, a temporary password is on its way. Check your inbox (and spam), then sign in with it here.</div>`; }
@@ -1961,7 +1991,8 @@ window.QR = (function () {
       };
       $("#f").onsubmit = async e => {
         e.preventDefault(); const b = $("#go"); busy(b, true, "Checking…");
-        try { const r = await api("adminLogin", { email: $("#em").value, password: $("#pw").value }); S.admin = r.token; store.set("dc8_admin", r.token); S.adminMust = r.mustChange; go("#admin"); }
+        const em = $("#em").value.trim().toLowerCase(), isAdm = em === String(C.ADMIN_EMAIL).toLowerCase();
+        try { const r = await api(isAdm ? "adminLogin" : "teacherLogin", { email: em, password: $("#pw").value }); S.admin = r.token; store.set("dc8_admin", r.token); store.set("dc8_role", isAdm ? "admin" : "teacher"); S.A = null; S.adminMust = r.mustChange; go("#admin"); }
         catch (er) { busy(b, false); $("#msg").innerHTML = `<div class="msg bad">${esc(er.message)}</div>`; }
       };
     } else {
@@ -2476,7 +2507,7 @@ window.QR = (function () {
     if (!keep || !S.A) view.innerHTML = `<p class="muted"><span class="spinner"></span> Loading…</p>`;
     try { const d = await adminApi("adminData"); S.A = Object.assign(S.A || { cls: "All", tab: "students", task: "", q: "" }, { d }); }
     catch (e) { if (!S.admin) return; view.innerHTML = `<h2>Couldn't load the dashboard</h2><p class="muted mt-s">${esc(e.message)}</p><button class="btn mt" id="rt">Try again</button>`; $("#rt").onclick = () => vAdmin(); return; }
-    drawAdmin();
+    header(); drawAdmin();
     if (S.adminMust) { S.adminMust = false; changeAdminPw(true); }
   }
   function latest(email, task) { let hit = null; S.A.d.subs.forEach(s => { if (s.email === email && s.task === task) hit = s; }); return hit; }
@@ -2491,18 +2522,21 @@ window.QR = (function () {
     const users = d.users.filter(u => inCls(u) && (!A.q || (u.name + " " + u.email).toLowerCase().includes(A.q.toLowerCase()))).sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
     const online = d.users.filter(u => inCls(u) && u.lastSeen && Date.now() - new Date(u.lastSeen) < 60000).length;
     const viol = (d.violations || []).filter(inCls);
-    view.innerHTML = `<div class="row between"><div><div class="kicker">Administrator</div><h1>Digital Citizenship</h1></div>
-        <div class="row"><button class="btn sm" id="sv">Student view</button><button class="btn line sm" id="rf">Refresh</button><a class="btn line sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a><a class="btn line sm" href="${esc(d.folderUrl)}" target="_blank" rel="noopener">Drive folder</a><button class="btn line sm" id="cpw">Change password</button></div></div>
+    const ADM = d.me ? d.me.role === "admin" : true, pend = (d.teachers || []).filter(t => t.status === "pending").length;
+    if (!ADM && A.tab === "teachers") A.tab = "students";
+    if (!ADM && !d.classes.length) { view.innerHTML = `<div class="kicker">Teacher</div><h1>No classes yet</h1><p class="lede">Your account doesn't have any classes. Ask ${esc(T)} to add your classes.</p>`; return; }
+    view.innerHTML = `<div class="row between"><div><div class="kicker">${ADM ? "Administrator" : "Teacher · " + esc(d.classes.join(", "))}</div><h1>Digital Citizenship</h1></div>
+        <div class="row"><button class="btn sm" id="sv">Student view</button><button class="btn line sm" id="rf">Refresh</button>${ADM ? `<a class="btn line sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a><a class="btn line sm" href="${esc(d.folderUrl)}" target="_blank" rel="noopener">Drive folder</a>` : ""}<button class="btn line sm" id="cpw">Change password</button></div></div>
       <div class="figures"><div><b>${d.users.filter(inCls).length}</b><span>Students · ${online} online</span></div><div><b>${d.subs.filter(inCls).length}</b><span>Submissions</span></div><div><b>${d.videos.filter(v => v.status === "submitted" && inCls(v)).length}</b><span>Final videos</span></div><div><b>${d.users.filter(u => inCls(u) && u.status === "locked").length}</b><span>Locked screens</span></div></div>
       <div class="row between"><div class="pills" id="ctabs"><button data-c="All" class="${cls === "All" ? "on" : ""}">All classes</button>${d.classes.map(c => `<button data-c="${c}" class="${cls === c ? "on" : ""}">${c} · ${d.users.filter(u => u.cls === c).length}</button>`).join("")}</div>
-        <div class="row"><button class="btn red sm" id="lockC">Lock ${cls === "All" ? "all screens" : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? "all screens" : cls}</button></div></div>
-      <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="links" class="${A.tab === "links" ? "on" : ""}">Share links</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button></div>
+        <div class="row"><button class="btn red sm" id="lockC">Lock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button></div></div>
+      <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="links" class="${A.tab === "links" ? "on" : ""}">Share links</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button>${ADM ? `<button data-v="teachers" class="${A.tab === "teachers" ? "on" : ""}">Teachers${pend ? ` <span class="badge">${pend}</span>` : ""}</button>` : ""}</div>
       <div id="pane" class="mt"></div>`;
     $("#sv").onclick = previewPicker; $("#rf").onclick = () => vAdmin(true); $("#cpw").onclick = () => changeAdminPw(false);
     view.querySelectorAll("#ctabs button").forEach(b => b.onclick = () => { A.cls = b.dataset.c; drawAdmin(); });
     view.querySelectorAll("#vtabs button").forEach(b => b.onclick = () => { A.tab = b.dataset.v; drawAdmin(); });
     $("#lockC").onclick = () => bulkLock(true); $("#unlockC").onclick = () => bulkLock(false);
-    if (A.tab === "students") paneStudents(users); else if (A.tab === "subs") paneSubs(); else if (A.tab === "videos") paneVideos(); else if (A.tab === "links") paneLinks(); else paneFocus(viol);
+    if (A.tab === "students") paneStudents(users); else if (A.tab === "subs") paneSubs(); else if (A.tab === "videos") paneVideos(); else if (A.tab === "links") paneLinks(); else if (A.tab === "teachers") paneTeachers(); else paneFocus(viol);
   }
   async function bulkLock(lock) {
     const cls = S.A.cls, who = cls === "All" ? "every student" : "everyone in " + cls;
@@ -2528,7 +2562,7 @@ window.QR = (function () {
   function openMenu(btn, u) {
     document.querySelectorAll(".menu").forEach(m => m.remove());
     const m = document.createElement("div"); m.className = "menu";
-    m.innerHTML = `<button data-a="work">View work</button><button data-a="screen">See their screen</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="reset">Reset password</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}<button data-a="del" class="danger">Delete account</button>`;
+    m.innerHTML = `<button data-a="work">View work</button><button data-a="screen">See their screen</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="reset">Reset password</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}${isAdminRole() ? `<button data-a="del" class="danger">Delete account</button>` : ""}`;
     btn.parentElement.appendChild(m);
     const close = () => { m.remove(); document.removeEventListener("click", close); }; setTimeout(() => document.addEventListener("click", close), 0);
     m.onclick = e => { const a = e.target.dataset.a; if (!a) return; close(); studentAction(a, u); };
@@ -2606,7 +2640,7 @@ window.QR = (function () {
       return;
     }
     const url = g => inv[g] ? `${base}#join/${inv[g].code}` : "";
-    $("#pane").innerHTML = `<p class="small muted" style="max-width:760px">The website only opens for people who arrive through one of these links. Each class link puts new students straight into that class. The Public link is for anyone outside school; they can sign up with any email and appear under <b>Public</b>. <b>New link</b> replaces the old one: anyone using the old link must open the new one before they can sign in again. <b>Turn off</b> blocks the link until you turn it back on.</p>
+    $("#pane").innerHTML = `<p class="small muted" style="max-width:760px">The website only opens for people who arrive through one of these links. Each class link puts new students straight into that class. ${isAdminRole() ? "The Public link is for anyone outside school; they can sign up with any email and appear under <b>Public</b>. " : ""}<b>New link</b> replaces the old one: anyone using the old link must open the new one before they can sign in again. <b>Turn off</b> blocks the link until you turn it back on.</p>
       <div class="tbl-wrap mt"><table class="tbl"><tr><th>Who</th><th>Invite link</th><th>Status</th><th>Sign-ups</th><th></th></tr>
       ${d.classes.map(g => { const i = inv[g]; return `<tr><td><b>${esc(g)}</b>${g === "Public" ? `<div class="small muted">general public</div>` : ""}</td>
         <td>${i ? `<input class="input mono linkbox" readonly value="${esc(url(g))}">` : `<span class="muted">No link yet</span>`}</td>
@@ -2664,11 +2698,48 @@ window.QR = (function () {
     const done = () => { document.body.classList.remove("printing-qr"); box.remove(); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done); setTimeout(() => window.print(), 100);
   }
+  function paneTeachers() {
+    const d = S.A.d, all = d.allClasses || [], list = (d.teachers || []).slice().sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || a.name.localeCompare(b.name));
+    const st = t => t.status === "pending" ? `<span class="status open">Waiting for approval</span>` : t.status === "approved" ? `<span class="status done">Approved</span>` : `<span class="status ret">Turned off</span>`;
+    $("#pane").innerHTML = `<p class="small muted" style="max-width:780px">Teachers sign up on the Teacher tab with their @${esc(C.TEACHER_DOMAIN || "vinschool.edu.vn")} email and the classes they teach. They see nothing until you approve them. Once approved, they see only the classes ticked here: students, progress, work, videos, the Focus log, and those classes' invite links and QR codes. They can lock and unlock screens, reset student passwords and return work. They can't delete students, see other classes or manage teachers. Approving also gives them view access to those classes' folders in your Drive, so they can open worksheet photos and videos.</p>
+      ${list.length ? `<div class="tbl-wrap mt"><table class="tbl"><tr><th>Teacher</th><th>Status</th><th>Classes</th><th>Last seen</th><th></th></tr>${list.map(t => `<tr data-t="${esc(t.email)}">
+        <td><b>${esc(t.name)}</b><div class="small muted">${esc(t.email)}</div>${t.status === "pending" ? `<div class="small">Asked for: <b>${esc(t.requested.join(", "))}</b></div>` : ""}</td>
+        <td>${st(t)}${t.mustChange ? `<div class="small muted">temp password</div>` : ""}</td>
+        <td><div class="cls-picks sm">${all.map(c => `<label><input type="checkbox" value="${esc(c)}" ${(t.status === "pending" ? t.requested : t.classes).includes(c) ? "checked" : ""}> ${esc(c)}</label>`).join("")}</div></td>
+        <td class="small">${esc(ago(t.lastSeen))}</td>
+        <td><div class="row" style="flex-wrap:nowrap">${t.status === "pending" ? `<button class="btn sm" data-op="teacherApprove">Approve</button>` : `<button class="btn line sm" data-op="teacherClasses">Save classes</button>`}
+          <div class="menu-wrap"><button class="btn line sm" data-more>More</button></div></div></td></tr>`).join("")}</table></div>` : `<p class="muted mt">No teachers have signed up yet. Teachers can create an account on the Teacher tab of the sign-in page.</p>`}`;
+    const pick = tr => [...tr.querySelectorAll(".cls-picks input:checked")].map(x => x.value);
+    const run = async (op, email, extra) => { const r = await adminApi("adminAction", Object.assign({ op, email }, extra || {})); return r; };
+    $("#pane").querySelectorAll("[data-op]").forEach(b => b.onclick = async () => {
+      const tr = b.closest("tr"), email = tr.dataset.t, classes = pick(tr);
+      if (!classes.length) return toast("Tick at least one class.");
+      try { await run(b.dataset.op, email, { classes }); toast(b.dataset.op === "teacherApprove" ? `Approved for ${classes.join(", ")}. They've been emailed.` : "Classes saved."); vAdmin(true); } catch (e) { toast(e.message); }
+    });
+    $("#pane").querySelectorAll("[data-more]").forEach(b => b.onclick = e => {
+      e.stopPropagation(); document.querySelectorAll(".menu").forEach(m => m.remove());
+      const tr = b.closest("tr"), t = list.find(x => x.email === tr.dataset.t), m = document.createElement("div"); m.className = "menu";
+      m.innerHTML = `${t.status !== "pending" ? `<button data-a="${t.status === "approved" ? "teacherDisable" : "teacherEnable"}">${t.status === "approved" ? "Turn off account" : "Turn account back on"}</button>` : ""}<button data-a="teacherReset">Reset password</button><button data-a="teacherDelete" class="danger">${t.status === "pending" ? "Decline and delete" : "Delete account"}</button>`;
+      b.parentElement.appendChild(m); const close = () => { m.remove(); document.removeEventListener("click", close); }; setTimeout(() => document.addEventListener("click", close), 0);
+      m.onclick = async ev => {
+        const a = ev.target.dataset.a; if (!a) return; close();
+        try {
+          if (a === "teacherDelete" && !(await confirmBox(`Delete ${t.name}'s teacher account?`, "They lose access straight away. Students and their work are not affected.", "Delete", true))) return;
+          if (a === "teacherDisable" && !(await confirmBox(`Turn off ${t.name}'s account?`, "They are signed out and can't sign in until you turn it back on.", "Turn off", true))) return;
+          const r = await run(a, t.email);
+          if (a === "teacherReset") { const mm = modal(`<h2>Temporary password</h2><p class="mt-s" style="color:var(--ink-2)">Give this to ${esc(t.name)}. They choose a new password when they sign in.</p><div class="pw mt">${esc(r.tempPassword)}</div><div class="row right mt"><button class="btn" id="ok">Done</button></div>`); mm.el.querySelector("#ok").onclick = mm.close; }
+          else toast("Done.");
+          vAdmin(true);
+        } catch (er) { toast(er.message); }
+      };
+    });
+  }
   function paneFocus(viol) {
     $("#pane").innerHTML = viol.length ? `<p class="small muted">Each time a student leaves a lesson or task page, switches tabs, exits full screen or tries developer tools. Newest first.</p><div class="tbl-wrap mt"><table class="tbl"><tr><th>When</th><th>Class</th><th>Student</th><th>Page</th><th>What happened</th><th>Warning</th></tr>${viol.slice().reverse().slice(0, 500).map(v => `<tr><td class="small">${esc(fmt(v.at))}</td><td>${esc(v.cls)}</td><td><b>${esc(v.name)}</b></td><td class="small">${esc(v.page)}</td><td class="small">${esc(v.reason)}</td><td>${esc(v.n)}</td></tr>`).join("")}</table></div>` : `<p class="muted">No warnings recorded.</p>`;
   }
   function changeAdminPw(must) {
-    const m = modal(`<h2>${must ? "Set your admin password" : "Change admin password"}</h2>${must ? `<p class="mt-s" style="color:var(--ink-2)">You signed in with the setup password. Choose a new password only you know.</p>` : ""}
+    const adm = isAdminRole();
+    const m = modal(`<h2>${must ? (adm ? "Set your admin password" : "Choose a new password") : adm ? "Change admin password" : "Change your password"}</h2>${must ? `<p class="mt-s" style="color:var(--ink-2)">You signed in with a ${adm ? "setup or temporary" : "temporary"} password. Choose a new password only you know.</p>` : ""}
       <div class="field"><label for="a1">New password</label><input class="input" id="a1" type="password" autocomplete="new-password"><span class="hint">At least 8 characters.</span></div>
       <div class="field"><label for="a2">Confirm</label><input class="input" id="a2" type="password" autocomplete="new-password"></div><div id="am"></div>
       <div class="row right mt">${must ? "" : `<button class="btn line" id="x">Cancel</button>`}<button class="btn" id="ok">Save</button></div>`);
@@ -2677,7 +2748,7 @@ window.QR = (function () {
       const a = m.el.querySelector("#a1").value, b = m.el.querySelector("#a2").value, am = m.el.querySelector("#am");
       if (a.length < 8) return am.innerHTML = `<div class="msg bad">Use at least 8 characters.</div>`;
       if (a !== b) return am.innerHTML = `<div class="msg bad">The passwords don't match.</div>`;
-      try { await adminApi("adminAction", { op: "changeAdminPassword", newPassword: a }); m.close(); toast("Admin password saved."); } catch (e) { am.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+      try { await adminApi("adminAction", { op: "changeMyPassword", newPassword: a }); m.close(); toast("Password saved."); } catch (e) { am.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
     };
   }
   setInterval(() => { if (S.admin && location.hash.startsWith("#admin") && document.visibilityState === "visible" && !document.querySelector(".overlay") && !document.querySelector(".menu") && document.activeElement && document.activeElement.id !== "q") vAdmin(true); }, 45000);
