@@ -420,7 +420,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 18 · teacher accounts</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 19 · password fixes</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1555,7 +1555,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 18;
+  const SITE_VERSION = 19;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1825,7 +1825,7 @@ window.QR = (function () {
     if (r === "join") { exitFocus(); header(); return vJoin(a); }
     if (!S.token) {
       exitFocus(); header();
-      if (r === "login" && (a === "teacher" || a === "staff-new")) return vLogin(a);
+      if (r === "login" && (a === "teacher" || a === "staff-new" || a === "signin")) return vLogin(a);
       if (!store.get("dc8_invite")) return vNoInvite();
       return vLogin(r === "login" ? a : null);
     }
@@ -1902,7 +1902,8 @@ window.QR = (function () {
     store.del("dc8_inv_info");
     view.innerHTML = `<div class="invite-gate"><div class="kicker">Grade 8 · ${esc(T)}</div><h1>Digital Citizenship</h1>
       <div class="panel mt"><h2>This website is invite-only</h2><p class="mt-s" style="color:var(--ink-2)">${esc(msg || `To open it, use the invite link ${T} gave your class.`)}</p>
-      <p class="small muted">If you were given a link, open it again. If you don't have one, ask ${esc(T)}.</p></div>
+      <p class="small muted">If you were given a link, open it again. If you don't have one, ask ${esc(T)}.</p>
+      <p class="mt"><a class="btn line" href="#login/signin">I already have an account: sign in</a></p></div>
       <p class="small muted mt"><a href="#login/teacher">Teacher sign-in</a></p></div>`;
   }
   async function vJoin(code) {
@@ -1918,7 +1919,8 @@ window.QR = (function () {
 
   async function vLogin(tab) {
     tab = tab || "login";
-    if (tab !== "teacher" && tab !== "staff-new" && !invInfo()) {
+    const signinOnly = tab === "signin" && !store.get("dc8_invite"); if (tab === "signin") tab = "login";
+    if (tab !== "teacher" && tab !== "staff-new" && !signinOnly && !invInfo()) {
       view.innerHTML = `<p class="muted"><span class="spinner"></span> Checking your invite link…</p>`;
       try { const r = await api("checkInvite", {}); store.set("dc8_inv_info", JSON.stringify({ group: r.group, isPublic: r.isPublic })); }
       catch (e) { if (e.invite) { store.del("dc8_invite"); return vNoInvite(e.message); } }
@@ -1928,7 +1930,7 @@ window.QR = (function () {
       <div class="auth-intro"><div class="kicker">Grade 8 · ${esc(T)}</div><h1>Digital Citizenship</h1>
         <p class="lede">Five lessons on living well with technology — your attention, your privacy, your digital footprint, your relationships, and standing up to hate online.</p>
         ${INV.group && tab !== "teacher" ? `<p class="invite-chip">Invite link: <b>${esc(INV.group)}</b></p>` : ""}<ol><li>Sign in with your ${INV.isPublic ? "email" : "school account"}.</li><li>Read each lesson and complete its worksheet and homework.</li><li>Each lesson opens once the one before it is finished.</li><li>Finish with a short recorded explanation.</li></ol></div>
-      <div class="panel"><div class="seg"><button data-t="login" class="${tab === "login" ? "on" : ""}">Sign in</button><button data-t="register" class="${tab === "register" ? "on" : ""}">New account</button><button data-t="teacher" class="${tab === "teacher" || tab === "staff-new" ? "on" : ""}">Teacher</button></div><div id="authBody"></div></div></div>`;
+      <div class="panel"><div class="seg"><button data-t="login" class="${tab === "login" ? "on" : ""}">Sign in</button>${signinOnly ? "" : `<button data-t="register" class="${tab === "register" ? "on" : ""}">New account</button>`}<button data-t="teacher" class="${tab === "teacher" || tab === "staff-new" ? "on" : ""}">Teacher</button></div><div id="authBody"></div></div></div>`;
     view.querySelectorAll(".seg button").forEach(b => b.onclick = () => go("#login/" + b.dataset.t));
     const body = $("#authBody");
     if (tab === "register") {
@@ -2008,7 +2010,7 @@ window.QR = (function () {
       };
     }
   }
-  function signedIn(r) { S.token = r.token; store.set("dc8_token", r.token); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason); go(S.state.user.mustChange ? "#password" : "#home"); }
+  function signedIn(r) { if (r.invite) { store.set("dc8_invite", r.invite); store.del("dc8_inv_info"); } S.token = r.token; store.set("dc8_token", r.token); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason); go(S.state.user.mustChange ? "#password" : "#home"); }
 
   function vPassword() {
     const must = S.state.user.mustChange;
@@ -2562,7 +2564,7 @@ window.QR = (function () {
   function openMenu(btn, u) {
     document.querySelectorAll(".menu").forEach(m => m.remove());
     const m = document.createElement("div"); m.className = "menu";
-    m.innerHTML = `<button data-a="work">View work</button><button data-a="screen">See their screen</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="reset">Reset password</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}${isAdminRole() ? `<button data-a="del" class="danger">Delete account</button>` : ""}`;
+    m.innerHTML = `<button data-a="work">View work</button><button data-a="screen">See their screen</button><button data-a="${u.status === "locked" ? "unlock" : "lock"}">${u.status === "locked" ? "Unlock screen" : "Lock screen"}</button><button data-a="setpw">Set a new password</button><button data-a="reset">Reset password (temporary)</button><button data-a="move">Move to another class</button>${finalOf(u.email) ? `<button data-a="final">Allow a new final video</button>` : ""}${isAdminRole() ? `<button data-a="del" class="danger">Delete account</button>` : ""}`;
     btn.parentElement.appendChild(m);
     const close = () => { m.remove(); document.removeEventListener("click", close); }; setTimeout(() => document.addEventListener("click", close), 0);
     m.onclick = e => { const a = e.target.dataset.a; if (!a) return; close(); studentAction(a, u); };
@@ -2573,11 +2575,25 @@ window.QR = (function () {
       if (a === "screen") return startPreview("student", u.email);
       if (a === "lock" || a === "unlock") { await adminApi("adminAction", { op: a, email: u.email }); toast(`${a === "lock" ? "Locked" : "Unlocked"} ${u.name}.${a === "unlock" ? " Warnings reset to 0." : ""}`); return vAdmin(true); }
       if (a === "reset") {
-        if (!(await confirmBox(`Reset ${u.name}'s password?`, "They are signed out and must use a temporary password, then choose a new one.", "Reset password"))) return;
+        if (!(await confirmBox(`Reset ${u.name}'s password?`, "They are signed out and get a temporary password. They choose a new one when they sign in. Each reset cancels the previous temporary password.", "Reset password"))) return;
         const r = await adminApi("adminAction", { op: "resetPassword", email: u.email });
-        const m = modal(`<h2>Temporary password</h2><p class="mt-s" style="color:var(--ink-2)">Give this to ${esc(u.name)}. They choose a new password when they sign in.</p><div class="pw mt">${esc(r.tempPassword)}</div><div class="row between mt"><button class="btn line" id="cp">Copy</button><button class="btn" id="ok">Done</button></div>`);
+        const m = modal(`<h2>Temporary password</h2><p class="mt-s" style="color:var(--ink-2)">Give this to ${esc(u.name)}. They sign in with <b>${esc(u.email)}</b> and this password, then choose a new one.</p><div class="pw mt">${esc(r.tempPassword)}</div><p class="small muted mt-s">Only this newest temporary password works. If it doesn't work, use <b>Set a new password</b> instead.</p><div class="row between mt"><button class="btn line" id="cp">Copy</button><button class="btn" id="ok">Done</button></div>`);
         m.el.querySelector("#cp").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(r.tempPassword) : Promise.reject()).then(() => toast("Copied.")).catch(() => { }); };
         m.el.querySelector("#ok").onclick = () => { m.close(); vAdmin(true); };
+        return;
+      }
+      if (a === "setpw") {
+        const m = modal(`<h2>Set a new password for ${esc(u.name)}</h2><p class="mt-s" style="color:var(--ink-2)">Type a password and tell it to the student. They sign in with <b>${esc(u.email)}</b> and this password.</p>
+          <div class="field"><label for="sp">New password</label><input class="input mono" id="sp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40"><span class="hint">At least 6 characters. Simple is fine, e.g. their name and a number.</span></div>
+          <label class="row mt-s small" style="gap:8px"><input type="checkbox" id="sm"> Ask them to choose their own password when they sign in</label>
+          <div id="spm"></div><div class="row right mt"><button class="btn line" id="x">Cancel</button><button class="btn" id="ok">Save password</button></div>`);
+        m.el.querySelector("#x").onclick = m.close;
+        m.el.querySelector("#ok").onclick = async () => {
+          const pw = m.el.querySelector("#sp").value.trim();
+          if (pw.length < 6) { m.el.querySelector("#spm").innerHTML = `<div class="msg bad">Use at least 6 characters.</div>`; return; }
+          try { await adminApi("adminAction", { op: "setPassword", email: u.email, password: pw, mustChange: m.el.querySelector("#sm").checked }); m.close(); toast(`Password set. ${u.name} can sign in with it now.`, 4000); vAdmin(true); }
+          catch (e) { m.el.querySelector("#spm").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+        };
         return;
       }
       if (a === "move") {
