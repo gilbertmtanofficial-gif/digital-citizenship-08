@@ -410,6 +410,8 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
 .cls-picks.sm label { font-size: 13px; } .cls-picks input { accent-color: var(--navy); width: 16px; height: 16px; }
 .badge { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; }
 
+.toggle .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 2px; } .toggle .dot.on { background: #7ee0a5; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -420,7 +422,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 19 · password fixes</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 22 · auto-lock switch</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1555,7 +1557,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 19;
+  const SITE_VERSION = 22;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1718,8 +1720,8 @@ window.QR = (function () {
   }
   function focusCount() {
     const u = S.state && S.state.user; if (!u) return;
-    const n = u.strikes || 0, max = u.maxWarnings || 3;
-    $("#focusCount").innerHTML = n ? `<span class="warn">Warnings: ${n} of ${max}. At ${max} your screen locks.</span>` : `Warnings: 0 of ${max}`;
+    const n = u.strikes || 0, max = u.maxWarnings === 0 ? 0 : (u.maxWarnings || 3);
+    $("#focusCount").innerHTML = !max ? (n ? `<span class="warn">Warnings: ${n}. ${esc(T)} can see them.</span>` : "Warnings: 0") : n ? `<span class="warn">Warnings: ${n} of ${max}. At ${max} your screen locks.</span>` : `Warnings: 0 of ${max}`;
   }
   function showGate(title, text) {
     $("#gateTitle").textContent = title || "Full screen is required";
@@ -1737,8 +1739,9 @@ window.QR = (function () {
     try {
       const r = await api("violation", { token: S.token, reason, page: `${FM.page} · ${TOUCH ? "tablet" : "computer"} · v${SITE_VERSION}`, v: SITE_VERSION });
       Object.assign(S.state.user, { strikes: r.strikes, status: r.status, lockReason: r.lockReason, maxWarnings: r.maxWarnings });
-      focusCount(); applyLock(r.status, r.lockReason);
+      focusCount(); applyLock(r.status, r.lockReason, r.lockUntil);
       if (S.preview) showGate(`Student view: warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. A student would get this warning here${r.strikes >= r.maxWarnings ? ", and their screen would now lock" : ""}. Nothing was recorded because this is the student view.`);
+      else if (r.status !== "locked" && r.maxWarnings === 0) showGate(`Warning ${r.strikes}`, `${reason}. Please stay on this page until you finish. ${T} can see every warning.`);
       else if (r.status !== "locked") showGate(`Warning ${r.strikes} of ${r.maxWarnings}`, `${reason}. Stay on this page until you finish. ${T} can see every warning, and at ${r.maxWarnings} your screen locks.`);
     } catch (e) { showGate("Stay on this page", `${reason}. This has been noted.`); }
   }
@@ -1859,17 +1862,25 @@ window.QR = (function () {
   }
   async function boot() {
     view.innerHTML = `<p class="muted"><span class="spinner"></span> Loading your work…</p>`;
-    try { const r = await api("me", { token: S.token }); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason); route(); }
+    try { const r = await api("me", { token: S.token }); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason, S.state.user.lockUntil); route(); }
     catch (e) { if (e.invite) { S.token = null; store.del("dc8_token"); store.del("dc8_invite"); stopPoll(); return vNoInvite(e.message); } if (e.auth) { S.token = null; store.del("dc8_token"); toast("Please log in again."); go("#login"); } else view.innerHTML = `<h2>Couldn't load your work</h2><p class="mt-s muted">${esc(e.message)}</p><button class="btn mt" id="rl">Try again</button>`; const rl = $("#rl"); if (rl) rl.onclick = () => location.reload(); }
   }
 
   /* ---------------- lock screen + polling ---------------- */
-  function applyLock(status, reason) {
+  let lockTimer = null;
+  function applyLock(status, reason, until) {
     const locked = status === "locked"; $("#lockScreen").hidden = !locked;
-    if (locked) {
-      stopRecordingIfAny(); $("#gate").hidden = true;
-      $("#lockText").textContent = reason === "auto" ? `You left the lesson page ${(S.state && S.state.user.maxWarnings) || 3} times, so your screen was locked. ${T} has been told and can unlock it.` : `${T} has paused your screen. Please look up and listen.`;
-    }
+    clearInterval(lockTimer); lockTimer = null;
+    if (!locked) return;
+    stopRecordingIfAny(); $("#gate").hidden = true;
+    if (reason !== "auto") { $("#lockText").textContent = `${T} has paused your screen. Please look up and listen.`; return; }
+    const n = (S.state && S.state.user.maxWarnings) || 3;
+    const tick = () => {
+      const left = until ? Math.max(0, until - Date.now()) : 0, m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+      $("#lockText").textContent = `You left the lesson page ${n} times, so your screen was locked. ` +
+        (!until ? `It unlocks by itself after a few minutes, or when ${T} unlocks it.` : left > 0 ? `It unlocks by itself in ${m}:${String(sec).padStart(2, "0")}, or sooner if ${T} unlocks it.` : "Unlocking now…");
+    };
+    tick(); lockTimer = setInterval(tick, 1000);
   }
   /* Keep every open copy of the site up to date: tabs left open on iPads keep running old code
      until they reload, so check for a newer version every few minutes and reload by itself. */
@@ -1889,7 +1900,7 @@ window.QR = (function () {
       try {
         const r = await api("ping", { token: S.token });
         if (S.state) Object.assign(S.state.user, { status: r.status, strikes: r.strikes, lockReason: r.lockReason, maxWarnings: r.maxWarnings });
-        applyLock(r.status, r.lockReason); if (FM.on) focusCount();
+        applyLock(r.status, r.lockReason, r.lockUntil); if (FM.on) focusCount();
         if (r.mustChange && S.state && !S.state.user.mustChange) { S.state.user.mustChange = true; go("#password"); }
       } catch (e) { if (e.auth) { stopPoll(); exitFocus(); S.token = null; S.state = null; store.del("dc8_token"); $("#lockScreen").hidden = true; toast("You were logged out. Please log in again."); go("#login"); } }
     }, Math.max(5, C.POLL_SECONDS || 15) * 1000);
@@ -2010,7 +2021,7 @@ window.QR = (function () {
       };
     }
   }
-  function signedIn(r) { if (r.invite) { store.set("dc8_invite", r.invite); store.del("dc8_inv_info"); } S.token = r.token; store.set("dc8_token", r.token); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason); go(S.state.user.mustChange ? "#password" : "#home"); }
+  function signedIn(r) { if (r.invite) { store.set("dc8_invite", r.invite); store.del("dc8_inv_info"); } S.token = r.token; store.set("dc8_token", r.token); S.state = r.state; startPoll(); applyLock(S.state.user.status, S.state.user.lockReason, S.state.user.lockUntil); go(S.state.user.mustChange ? "#password" : "#home"); }
 
   function vPassword() {
     const must = S.state.user.mustChange;
@@ -2059,7 +2070,7 @@ window.QR = (function () {
           <${st.final.open ? "a" : "div"} class="toc-row ${st.final.open ? "" : "locked"}" ${st.final.open ? 'href="#final"' : ""}><div class="n">★</div><div><h3>Final task: explain a topic on camera</h3><p>${st.final.open ? "One random topic, up to 1 minute 30 seconds, reviewed before you submit." : "Opens when all five lessons are complete."}</p></div>${st.final.submitted && st.final.open ? `<span class="status done">Submitted</span>` : st.final.open ? `<span class="status open">Open</span>` : `<span class="status lock">Locked</span>`}</${st.final.open ? "a" : "div"}>
         </div></div>
       <aside class="side"><h3>Your progress</h3><div class="big">${done}<span class="muted" style="font-size:20px"> / ${ids.length}</span></div>tasks submitted<div class="meter"><i style="width:${done / ids.length * 100}%"></i></div>
-        <hr class="rule"><h3>How this works</h3><p class="mt-s">Lessons and tasks open in full screen. Stay on the page while you work — leaving it, switching tabs or exiting full screen counts as a warning. After ${st.user.maxWarnings || 3} warnings your screen locks until ${esc(T)} unlocks it.</p>
+        <hr class="rule"><h3>How this works</h3><p class="mt-s">Lessons and tasks open in full screen. Stay on the page while you work — leaving it, switching tabs or exiting full screen counts as a warning${st.user.maxWarnings === 0 ? `, and ${esc(T)} can see every warning.` : `. After ${st.user.maxWarnings || 3} warnings your screen locks until ${esc(T)} unlocks it.`}</p>
         <p>Your answers are saved on this device as you type, so nothing is lost if you need to stop.</p></aside></div>`;
   }
 
@@ -2531,12 +2542,18 @@ window.QR = (function () {
         <div class="row"><button class="btn sm" id="sv">Student view</button><button class="btn line sm" id="rf">Refresh</button>${ADM ? `<a class="btn line sm" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a><a class="btn line sm" href="${esc(d.folderUrl)}" target="_blank" rel="noopener">Drive folder</a>` : ""}<button class="btn line sm" id="cpw">Change password</button></div></div>
       <div class="figures"><div><b>${d.users.filter(inCls).length}</b><span>Students · ${online} online</span></div><div><b>${d.subs.filter(inCls).length}</b><span>Submissions</span></div><div><b>${d.videos.filter(v => v.status === "submitted" && inCls(v)).length}</b><span>Final videos</span></div><div><b>${d.users.filter(u => inCls(u) && u.status === "locked").length}</b><span>Locked screens</span></div></div>
       <div class="row between"><div class="pills" id="ctabs"><button data-c="All" class="${cls === "All" ? "on" : ""}">All classes</button>${d.classes.map(c => `<button data-c="${c}" class="${cls === c ? "on" : ""}">${c} · ${d.users.filter(u => u.cls === c).length}</button>`).join("")}</div>
-        <div class="row"><button class="btn red sm" id="lockC">Lock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button></div></div>
+        <div class="row">${ADM ? `<button class="btn sm ${d.autoLock ? "" : "line"} toggle" id="autoLk" title="When on, a student's screen locks after ${3} warnings and unlocks by itself after 10 minutes"><span class="dot ${d.autoLock ? "on" : ""}"></span>Auto-lock: ${d.autoLock ? "On" : "Off"}</button>` : ""}<button class="btn red sm" id="lockC">Lock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button></div></div>
       <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="links" class="${A.tab === "links" ? "on" : ""}">Share links</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button>${ADM ? `<button data-v="teachers" class="${A.tab === "teachers" ? "on" : ""}">Teachers${pend ? ` <span class="badge">${pend}</span>` : ""}</button>` : ""}</div>
       <div id="pane" class="mt"></div>`;
     $("#sv").onclick = previewPicker; $("#rf").onclick = () => vAdmin(true); $("#cpw").onclick = () => changeAdminPw(false);
     view.querySelectorAll("#ctabs button").forEach(b => b.onclick = () => { A.cls = b.dataset.c; drawAdmin(); });
     view.querySelectorAll("#vtabs button").forEach(b => b.onclick = () => { A.tab = b.dataset.v; drawAdmin(); });
+    const al = $("#autoLk");
+    if (al) al.onclick = async () => {
+      const on = !d.autoLock;
+      if (!(await confirmBox(on ? "Turn auto-lock on?" : "Turn auto-lock off?", on ? "A student's screen will lock after 3 warnings within 30 minutes, and unlock by itself after 10 minutes. You can still unlock anyone sooner." : "Warnings will still be recorded in the Focus log, but no screen will lock on its own. Anyone locked automatically now is unlocked within a few seconds. Your Lock buttons keep working.", on ? "Turn on" : "Turn off", !on ? false : true))) return;
+      try { await adminApi("adminAction", { op: "setAutoLock", on }); toast(`Auto-lock is now ${on ? "on" : "off"}.`); vAdmin(true); } catch (e) { toast(e.message); }
+    };
     $("#lockC").onclick = () => bulkLock(true); $("#unlockC").onclick = () => bulkLock(false);
     if (A.tab === "students") paneStudents(users); else if (A.tab === "subs") paneSubs(); else if (A.tab === "videos") paneVideos(); else if (A.tab === "links") paneLinks(); else if (A.tab === "teachers") paneTeachers(); else paneFocus(viol);
   }
@@ -2546,18 +2563,18 @@ window.QR = (function () {
     try { const r = await adminApi("adminAction", cls === "All" ? { op: lock ? "lockAll" : "unlockAll" } : { op: lock ? "lockClass" : "unlockClass", cls }); toast(`${lock ? "Locked" : "Unlocked"} ${r.count} student(s).`); vAdmin(true); } catch (e) { toast(e.message); }
   }
   function paneStudents(users) {
-    const max = S.A.d.maxWarnings || 3;
+    const max = S.A.d.maxWarnings === 0 ? 0 : (S.A.d.maxWarnings || 3);
     $("#pane").innerHTML = `<input class="input" id="q" placeholder="Search by name or email" value="${esc(S.A.q)}" style="max-width:320px">
       ${users.length ? `<div class="tbl-wrap mt"><table class="tbl"><tr><th>Student</th><th>Class</th><th>Lessons</th><th>Final</th><th>Warnings</th><th>Status</th><th>Last seen</th><th></th></tr>
       ${users.map(u => { const fv = finalOf(u.email), on = u.lastSeen && Date.now() - new Date(u.lastSeen) < 60000; return `<tr class="${u.status === "locked" ? "locked" : ""}">
         <td><b>${esc(u.name)}</b><div class="small muted">${esc(u.email)}</div></td><td>${esc(u.cls)}</td>
         <td><div class="marks">${["L1", "L2", "L3", "L4", "L5"].map(l => lessonMark(u, l)).join("")}</div></td>
         <td>${fv ? `<span class="status done" title="${esc(fv.topic)}">${fv.secs}s</span>` : `<span class="muted">—</span>`}</td>
-        <td>${u.strikes ? `<span class="status ${u.strikes >= max ? "ret" : "open"}">${u.strikes} / ${max}</span>` : `<span class="muted">0</span>`}</td>
+        <td>${u.strikes ? `<span class="status ${max && u.strikes >= max ? "ret" : "open"}">${max ? `${u.strikes} / ${max}` : u.strikes}</span>` : `<span class="muted">0</span>`}</td>
         <td>${u.status === "locked" ? `<span class="status ret">Locked${u.lockReason === "auto" ? " (auto)" : ""}</span>` : `<span class="status done">Active</span>`}${u.mustChange ? `<div class="small muted">temp password</div>` : ""}</td>
         <td class="small">${on ? `<span class="on-dot"></span>online` : esc(ago(u.lastSeen))}</td>
         <td><div class="menu-wrap"><button class="btn line sm" data-menu="${esc(u.email)}">Manage</button></div></td></tr>`; }).join("")}</table></div>` : `<p class="muted mt">No students ${S.A.cls === "All" ? "have registered yet" : "in " + S.A.cls + " yet"}.</p>`}
-      <p class="small muted mt">Lesson boxes: green = complete, yellow = started, red = returned for redo. A student is locked automatically at ${max} warnings.</p>`;
+      <p class="small muted mt">Lesson boxes: green = complete, yellow = started, red = returned for redo. ${max ? `A student is locked automatically at ${max} warnings.` : "Automatic locking is off: warnings are recorded but never lock a screen."}</p>`;
     const q = $("#q"); q.oninput = () => { S.A.q = q.value; const pos = q.selectionStart; drawAdmin(); const nq = $("#q"); nq.focus(); nq.setSelectionRange(pos, pos); };
     $("#pane").querySelectorAll("[data-menu]").forEach(b => b.onclick = e => { e.stopPropagation(); openMenu(b, S.A.d.users.find(u => u.email === b.dataset.menu)); });
   }
