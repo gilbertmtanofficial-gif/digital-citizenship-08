@@ -422,7 +422,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 22 · auto-lock switch</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 23 · no full screen on tablets</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1557,7 +1557,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 22;
+  const SITE_VERSION = 23;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1711,6 +1711,7 @@ window.QR = (function () {
     FM.page = page;
     if (!FM.on) { FM.on = true; FM.last = Date.now(); document.body.classList.add("focus"); }
     $("#focusBar").hidden = false; focusCount();
+    if (TOUCH && fsEl() && !isVideoEl(fsEl())) { const x = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen ? document.webkitExitFullscreen() : null; if (x && x.catch) x.catch(() => { }); }  /* leave full screen so the keyboard works */
     if (TOUCH) $("#focusBar .in span").innerHTML = "<b>Focus mode is on.</b> Stay in this lesson. Scrolling, the keyboard, videos and refreshing are fine; leaving for another app or tab is recorded.";
     if (fsOK() && !fsEl()) { reqFS().then(() => { if (FM.on && !fsEl()) showGate(); }); setTimeout(() => { if (FM.on && fsOK() && !fsEl()) showGate(); }, 600); }
   }
@@ -1724,11 +1725,13 @@ window.QR = (function () {
     $("#focusCount").innerHTML = !max ? (n ? `<span class="warn">Warnings: ${n}. ${esc(T)} can see them.</span>` : "Warnings: 0") : n ? `<span class="warn">Warnings: ${n} of ${max}. At ${max} your screen locks.</span>` : `Warnings: 0 of ${max}`;
   }
   function showGate(title, text) {
+    if (TOUCH && !title) return;   /* tablets never use full screen, so never ask for it */
+    $("#gateBtn").textContent = TOUCH ? "Back to the lesson" : "Continue in full screen";
     $("#gateTitle").textContent = title || "Full screen is required";
     $("#gateText").textContent = text || "Lessons and tasks open in full screen. Press the button to continue.";
     $("#gate").hidden = false;
   }
-  $("#gateBtn").onclick = () => { FM.last = Date.now(); reqFS().then(() => { if (fsEl() || !fsOK()) $("#gate").hidden = true; }); if (!fsOK()) $("#gate").hidden = true; };
+  $("#gateBtn").onclick = () => { FM.last = Date.now(); if (TOUCH) { $("#gate").hidden = true; return; } reqFS().then(() => { if (fsEl() || !fsOK()) $("#gate").hidden = true; }); if (!fsOK()) $("#gate").hidden = true; };
   async function strike(reason) {
     if (!FM.on || !S.token || !S.state || S.state.user.status === "locked") return;
     if (unloading) return;
@@ -1777,6 +1780,7 @@ window.QR = (function () {
   let videoFS = false;
   const isVideoEl = el => !!el && /^(IFRAME|VIDEO)$/.test(el.tagName);
   ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => {
+    if (TOUCH) return;   /* tablets: going in or out of full screen is never a warning */
     const el = fsEl();
     if (isVideoEl(el)) { videoFS = true; $("#gate").hidden = true; return; }
     if (videoFS) {
