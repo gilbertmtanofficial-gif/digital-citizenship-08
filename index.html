@@ -438,7 +438,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 24 · submission checker</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 25 · redo final video</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1573,7 +1573,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 24;
+  const SITE_VERSION = 25;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2440,22 +2440,27 @@ window.QR = (function () {
   function stopCamera() { if (F.timer) clearInterval(F.timer); F.timer = null; if (F.rec && F.rec.state !== "inactive") { try { F.rec.onstop = null; F.rec.stop(); } catch (e) { } } if (F.stream) { F.stream.getTracks().forEach(t => t.stop()); F.stream = null; } }
   function stopRecordingIfAny() { if (F.rec && F.rec.state === "recording") F.rec.stop(); }
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  function vFinal() {
+  function vFinal(redo) {
     const fin = S.state.final;
     if (!fin.open) return lockedMsg("Complete every task in all five lessons to open the final task.");
-    if (fin.submitted) {
+    if (fin.submitted && !redo) {
       exitFocus();
-      view.innerHTML = `<a class="back" href="#home">← All lessons</a><div class="kicker">Final task</div><h1>Submitted</h1><p class="lede">You submitted your video on ${esc(fmt(fin.submitted.at))}. Topic: <b>${esc(fin.submitted.topic)}</b> (${fin.submitted.secs} seconds).</p><p class="lede">${esc(T)} will watch it. That's the end of the Digital Citizenship unit — well done.</p>`;
+      view.innerHTML = `<a class="back" href="#home">← All lessons</a><div class="kicker">Final task</div><h1>Submitted</h1><p class="lede">You submitted your video on ${esc(fmt(fin.submitted.at))}. Topic: <b>${esc(fin.submitted.topic)}</b> (${fin.submitted.secs} seconds).</p><p class="lede">${esc(T)} will watch it. That's the end of the Digital Citizenship unit — well done.</p>
+        <div class="msg mt" style="max-width:640px"><b>Not happy with it?</b> You can record your video again and resubmit. Your new video replaces this one; only your most recent video is kept.</div>
+        <button class="btn line mt" id="redo">Redo my video</button>`;
+      $("#redo").onclick = async () => { if (await confirmBox("Redo your video?", "Your current video stays until you submit a new one. When you submit the new one, it replaces the old one.", "Record again")) vFinal(true); };
       return;
     }
+    F.redo = !!fin.submitted;
     enterFocus("Final task");
     view.innerHTML = `<a class="back" href="#home">← All lessons</a>
       <div><div class="kicker">Final task</div><h1>Explain a topic on camera</h1>
       <p class="lede">You'll be given one topic from the unit. Record yourself explaining what you understand about it.</p>
-      <div class="two mt"><div><h3>The rules</h3><ul class="small" style="padding-left:18px;color:var(--ink-2)"><li>Your topic is chosen for you and stays the same if you come back.</li><li>Recording stops by itself at 1 minute 30 seconds.</li><li>Watch it back. You can retry as many times as you like.</li><li>You can submit only once.</li></ul></div>
+      <div class="two mt"><div><h3>The rules</h3><ul class="small" style="padding-left:18px;color:var(--ink-2)"><li>Your topic is chosen for you and stays the same if you come back.</li><li>Recording stops by itself at 1 minute 30 seconds.</li><li>Watch it back. You can retry as many times as you like before submitting.</li><li>After submitting you can still redo it; only your newest video is kept.</li></ul></div>
         <div><h3>A good explanation</h3><ul class="small" style="padding-left:18px;color:var(--ink-2)"><li>Says what the topic means in your own words.</li><li>Gives an example from real life or the lessons.</li><li>Says what you, or anyone, should do about it.</li><li>Is recorded somewhere quiet, facing the light.</li></ul></div></div>
-      <div id="stage" class="mt-l"><button class="btn" id="draw">Show my topic</button><p class="small muted mt-s">Your browser will ask for the camera and microphone. Choose Allow.</p></div></div>`;
+      ${F.redo ? `<div class="msg mt">You're recording a new version. Your submitted video stays until you submit this one. <a href="#final" id="cancelRedo">Cancel</a></div>` : ""}<div id="stage" class="mt-l"><button class="btn" id="draw">${F.redo ? "Show my topic again" : "Show my topic"}</button><p class="small muted mt-s">Your browser will ask for the camera and microphone. Choose Allow.</p></div></div>`;
     $("#draw").onclick = drawTopic;
+    const cr = $("#cancelRedo"); if (cr) cr.onclick = e => { e.preventDefault(); stopCamera(); vFinal(); };
   }
   async function drawTopic() {
     const stage = $("#stage"); stage.innerHTML = `<div class="topic spin" id="fl">…</div>`;
@@ -2520,13 +2525,13 @@ window.QR = (function () {
   async function submitVideo() {
     if (!F.blob || !F.blob.size) return toast("No recording found. Record again.");
     if (F.blob.size > 38 * 1048576) return toast("This video is too large. Record a shorter one.");
-    if (!(await confirmBox("Submit your video?", "You can only submit once, so make sure you've watched it.", "Submit"))) return;
+    if (!(await confirmBox(F.redo ? "Replace your video?" : "Submit your video?", F.redo ? "Your new video will replace the one you submitted before. The old one is removed." : "Make sure you've watched it. You can still redo it later if you need to.", F.redo ? "Replace video" : "Submit"))) return;
     const b = $("#send"); busy(b, true, "Uploading — keep this page open"); $("#retry").disabled = true;
     try {
       const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(F.blob); });
       const ext = F.blob.type.indexOf("mp4") >= 0 ? ".mp4" : ".webm";
       const r = await api("submitVideo", { token: S.token, video: { name: "final" + ext, mime: F.blob.type, data }, seconds: Math.round(F.secs) });
-      S.state = r.state; toast("Video submitted.", 4000); vFinal();
+      S.state = r.state; toast(F.redo ? "New video submitted. It replaced your old one." : "Video submitted.", 4000); F.redo = false; vFinal();
     } catch (e) { busy(b, false); $("#retry").disabled = false; if (e.auth) return logout(); $("#recMsg").innerHTML = `<div class="msg bad">${esc(e.message)} Your recording is still here — try submitting again.</div>`; }
   }
 
