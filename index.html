@@ -412,6 +412,22 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
 
 .toggle .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 2px; } .toggle .dot.on { background: #7ee0a5; }
 
+/* submission checker */
+.chk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.chk-card { text-align: left; background: var(--white); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.chk-card:hover { border-color: var(--navy); transform: translateY(-1px); } .chk-card.on { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.chk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .chk-top b { font-size: 15px; } .chk-top span { font-size: 12px; color: var(--muted); }
+.chk-pct { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
+.chk-bar { height: 6px; background: var(--rule-2); border-radius: 3px; overflow: hidden; margin-top: 6px; } .chk-bar i { display: block; height: 100%; }
+.chk-nums { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; margin-top: 8px; } .chk-nums .g { color: var(--green); } .chk-nums .a { color: var(--amber); } .chk-nums .r { color: #c62828; font-weight: 700; }
+.chk-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); align-items: center; } .chk-legend i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(0,0,0,.08); }
+.tbl.chk td, .tbl.chk th { padding: 7px 6px; } .tbl.chk th { text-align: center; } .tbl.chk th:first-child { text-align: left; }
+.chk-row td { background: var(--rowbg); color: var(--rowfg); border-bottom: 2px solid #fff; } .chk-row td .small { color: inherit; opacity: .8; }
+.chk-name { min-width: 210px; } .chk-total { text-align: center; white-space: nowrap; }
+.chk-c { text-align: center; width: 46px; font-weight: 700; font-size: 15px; }
+.chk-row .chk-c.done { background: rgba(255,255,255,.55); color: var(--green); } .chk-row .chk-c.ret { background: rgba(255,255,255,.55); color: #b3261e; } .chk-row .chk-c.miss { background: var(--rowbg); color: var(--rowfg); opacity: .75; font-weight: 400; }
+.chk-sec td { background: var(--paper); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-top: 14px; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -422,7 +438,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 23 · no full screen on tablets</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 24 · submission checker</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -1557,7 +1573,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 23;
+  const SITE_VERSION = 24;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2547,7 +2563,7 @@ window.QR = (function () {
       <div class="figures"><div><b>${d.users.filter(inCls).length}</b><span>Students · ${online} online</span></div><div><b>${d.subs.filter(inCls).length}</b><span>Submissions</span></div><div><b>${d.videos.filter(v => v.status === "submitted" && inCls(v)).length}</b><span>Final videos</span></div><div><b>${d.users.filter(u => inCls(u) && u.status === "locked").length}</b><span>Locked screens</span></div></div>
       <div class="row between"><div class="pills" id="ctabs"><button data-c="All" class="${cls === "All" ? "on" : ""}">All classes</button>${d.classes.map(c => `<button data-c="${c}" class="${cls === c ? "on" : ""}">${c} · ${d.users.filter(u => u.cls === c).length}</button>`).join("")}</div>
         <div class="row">${ADM ? `<button class="btn sm ${d.autoLock ? "" : "line"} toggle" id="autoLk" title="When on, a student's screen locks after ${3} warnings and unlocks by itself after 10 minutes"><span class="dot ${d.autoLock ? "on" : ""}"></span>Auto-lock: ${d.autoLock ? "On" : "Off"}</button>` : ""}<button class="btn red sm" id="lockC">Lock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button><button class="btn line sm" id="unlockC">Unlock ${cls === "All" ? (ADM ? "all screens" : "all my classes") : cls}</button></div></div>
-      <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="links" class="${A.tab === "links" ? "on" : ""}">Share links</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button>${ADM ? `<button data-v="teachers" class="${A.tab === "teachers" ? "on" : ""}">Teachers${pend ? ` <span class="badge">${pend}</span>` : ""}</button>` : ""}</div>
+      <div class="tabs-line mt" id="vtabs"><button data-v="students" class="${A.tab === "students" ? "on" : ""}">Students</button><button data-v="check" class="${A.tab === "check" ? "on" : ""}">Checker</button><button data-v="subs" class="${A.tab === "subs" ? "on" : ""}">Submissions</button><button data-v="videos" class="${A.tab === "videos" ? "on" : ""}">Final videos</button><button data-v="links" class="${A.tab === "links" ? "on" : ""}">Share links</button><button data-v="focus" class="${A.tab === "focus" ? "on" : ""}">Focus log${viol.length ? ` (${viol.length})` : ""}</button>${ADM ? `<button data-v="teachers" class="${A.tab === "teachers" ? "on" : ""}">Teachers${pend ? ` <span class="badge">${pend}</span>` : ""}</button>` : ""}</div>
       <div id="pane" class="mt"></div>`;
     $("#sv").onclick = previewPicker; $("#rf").onclick = () => vAdmin(true); $("#cpw").onclick = () => changeAdminPw(false);
     view.querySelectorAll("#ctabs button").forEach(b => b.onclick = () => { A.cls = b.dataset.c; drawAdmin(); });
@@ -2559,7 +2575,7 @@ window.QR = (function () {
       try { await adminApi("adminAction", { op: "setAutoLock", on }); toast(`Auto-lock is now ${on ? "on" : "off"}.`); vAdmin(true); } catch (e) { toast(e.message); }
     };
     $("#lockC").onclick = () => bulkLock(true); $("#unlockC").onclick = () => bulkLock(false);
-    if (A.tab === "students") paneStudents(users); else if (A.tab === "subs") paneSubs(); else if (A.tab === "videos") paneVideos(); else if (A.tab === "links") paneLinks(); else if (A.tab === "teachers") paneTeachers(); else paneFocus(viol);
+    if (A.tab === "students") paneStudents(users); else if (A.tab === "check") paneChecker(); else if (A.tab === "subs") paneSubs(); else if (A.tab === "videos") paneVideos(); else if (A.tab === "links") paneLinks(); else if (A.tab === "teachers") paneTeachers(); else paneFocus(viol);
   }
   async function bulkLock(lock) {
     const cls = S.A.cls, who = cls === "All" ? "every student" : "everyone in " + cls;
@@ -2770,6 +2786,59 @@ window.QR = (function () {
         } catch (er) { toast(er.message); }
       };
     });
+  }
+  /* ---------- Checker: who has submitted what, by class and for the whole grade ---------- */
+  const CHECK_ITEMS = () => { const out = []; LS.forEach(l => l.tasks.forEach(t => out.push({ id: t.id, lesson: l.num, short: `L${l.num} ${t.kind === "Homework" ? "HW" : t.kind === "Handout" ? "HO" : /WS2$/.test(t.id) ? "WS2" : /WS1$/.test(t.id) ? "WS1" : "WS"}`, title: t.title }))); out.push({ id: "VIDEO", lesson: 6, short: "Video", title: "Final video" }); return out; };
+  function heat(r) {   /* 0 = nothing submitted (solid red) … 1 = everything (green) */
+    if (r <= 0) return { bg: "#d32f2f", fg: "#fff", label: "Nothing submitted" };
+    if (r >= 1) return { bg: "#dcefe2", fg: "var(--ink)", label: "Complete" };
+    const hue = Math.round(4 + r * 46), light = Math.round(80 + r * 8);   /* red-orange → amber → yellow */
+    return { bg: `hsl(${hue} 85% ${light}%)`, fg: "var(--ink)", label: "Missing some" };
+  }
+  function paneChecker() {
+    const A = S.A, d = A.d, upto = A.upto || 6, show = A.show || "all";
+    const items = CHECK_ITEMS().filter(i => i.lesson <= upto);
+    const cellOf = (u, it) => {
+      if (it.id === "VIDEO") return finalOf(u.email) ? "done" : "miss";
+      const x = latest(u.email, it.id); return !x ? "miss" : x.status === "returned" ? "ret" : "done";
+    };
+    const rowOf = u => { const cells = items.map(it => cellOf(u, it)), done = cells.filter(c => c === "done").length; return { u, cells, done, ratio: items.length ? done / items.length : 1 }; };
+    const groups = d.classes.filter(c => d.users.some(u => u.cls === c));
+    const statsOf = rows => ({ n: rows.length, pct: rows.length ? Math.round(rows.reduce((a, r) => a + r.ratio, 0) / rows.length * 100) : 0, full: rows.filter(r => r.ratio >= 1).length, none: rows.filter(r => r.done === 0).length, some: rows.filter(r => r.done > 0 && r.ratio < 1).length });
+    const all = d.users.map(rowOf), byCls = {}; groups.forEach(c => byCls[c] = all.filter(r => r.u.cls === c));
+    const card = (label, rows, key) => { const st = statsOf(rows), h = heat(st.pct / 100); return `<button type="button" class="chk-card ${A.cls === key ? "on" : ""}" data-c="${esc(key)}">
+        <div class="chk-top"><b>${esc(label)}</b><span>${st.n} students</span></div><div class="chk-pct">${st.pct}%</div>
+        <div class="chk-bar"><i style="width:${st.pct}%;background:${st.pct >= 100 ? "var(--green)" : st.pct === 0 ? "#d32f2f" : `hsl(${Math.round(4 + st.pct * .46)} 80% 52%)`}"></i></div>
+        <div class="chk-nums"><span class="g">${st.full} complete</span><span class="a">${st.some} missing some</span><span class="r">${st.none} nothing</span></div></button>`; };
+    const want = r => show === "all" || (show === "none" && r.done === 0) || (show === "some" && r.done > 0 && r.ratio < 1) || (show === "missing" && r.ratio < 1) || (show === "full" && r.ratio >= 1);
+    const q = (A.cq || "").toLowerCase();
+    const visible = (A.cls === "All" ? all : byCls[A.cls] || []).filter(want).filter(r => !q || (r.u.name + " " + r.u.email).toLowerCase().includes(q))
+      .sort((a, b) => a.u.cls.localeCompare(b.u.cls) || a.ratio - b.ratio || a.u.name.localeCompare(b.u.name));
+    const sym = { done: "✓", ret: "R", miss: "–" };
+    let lastCls = "";
+    const body = visible.map(r => {
+      const h = heat(r.ratio), head = A.cls === "All" && r.u.cls !== lastCls ? `<tr class="chk-sec"><td colspan="${items.length + 3}">${esc(r.u.cls)} · ${statsOf(byCls[r.u.cls]).pct}% submitted</td></tr>` : ""; lastCls = r.u.cls;
+      return `${head}<tr class="chk-row" style="--rowbg:${h.bg};--rowfg:${h.fg}"><td class="chk-name"><b>${esc(r.u.name)}</b><div class="small">${esc(r.u.cls)} · ${esc(r.u.email)}</div></td>
+        ${r.cells.map((c, i) => `<td class="chk-c ${c}" title="${esc(items[i].title)}: ${c === "done" ? "submitted" : c === "ret" ? "returned for redo" : "missing"}">${sym[c]}</td>`).join("")}
+        <td class="chk-total"><b>${r.done}/${items.length}</b><div class="small">${h.label}</div></td><td><button class="btn line sm" data-w="${esc(r.u.email)}">Work</button></td></tr>`;
+    }).join("");
+    $("#pane").innerHTML = `<div class="chk-cards">${card("Grade 8", all, "All")}${groups.map(c => card(c, byCls[c], c)).join("")}</div>
+      <div class="row between mt"><div class="row">
+        <select class="input" id="chkUpto" style="width:auto">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${upto === n ? "selected" : ""}>Expected: up to Lesson ${n}</option>`).join("")}<option value="6" ${upto === 6 ? "selected" : ""}>Expected: everything + final video</option></select>
+        <div class="pills" id="chkShow">${[["all", "Everyone"], ["missing", "Missing anything"], ["none", "Nothing submitted"], ["some", "Missing some"], ["full", "Complete"]].map(([k, t]) => `<button data-s="${k}" class="${show === k ? "on" : ""}">${t}</button>`).join("")}</div></div>
+        <div class="row"><input class="input" id="chkQ" placeholder="Search name or email" value="${esc(A.cq || "")}" style="width:220px"><button class="btn line sm" id="chkCsv">Download (CSV)</button></div></div>
+      <div class="chk-legend small mt-s"><span><i style="background:#d32f2f"></i>Nothing submitted</span><span><i style="background:${heat(.15).bg}"></i>Most missing</span><span><i style="background:${heat(.5).bg}"></i>About half</span><span><i style="background:${heat(.9).bg}"></i>Almost done</span><span><i style="background:#dcefe2"></i>Complete</span><span>✓ submitted · <b>R</b> returned for redo · – missing</span></div>
+      ${visible.length ? `<div class="tbl-wrap mt-s"><table class="tbl chk"><tr><th>Student</th>${items.map(i => `<th title="${esc(i.title)}">${esc(i.short)}</th>`).join("")}<th>Total</th><th></th></tr>${body}</table></div>` : `<p class="muted mt">No students match.</p>`}`;
+    $("#pane").querySelectorAll(".chk-card").forEach(b => b.onclick = () => { A.cls = b.dataset.c; drawAdmin(); });
+    $("#chkUpto").onchange = e => { A.upto = +e.target.value; paneChecker(); };
+    $("#pane").querySelectorAll("#chkShow button").forEach(b => b.onclick = () => { A.show = b.dataset.s; paneChecker(); });
+    const cq = $("#chkQ"); cq.oninput = () => { A.cq = cq.value; const pos = cq.selectionStart; paneChecker(); const n = $("#chkQ"); n.focus(); n.setSelectionRange(pos, pos); };
+    $("#pane").querySelectorAll("[data-w]").forEach(b => b.onclick = () => showWork(d.users.find(u => u.email === b.dataset.w)));
+    $("#chkCsv").onclick = () => {
+      const lines = [["Class", "Name", "Email", ...items.map(i => i.short), "Submitted", "Expected", "Status"]].concat(visible.map(r => [r.u.cls, r.u.name, r.u.email, ...r.cells.map(c => c === "done" ? "Yes" : c === "ret" ? "Returned" : "Missing"), r.done, items.length, heat(r.ratio).label]));
+      const csv = "\ufeff" + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `submission-check-${A.cls === "All" ? "grade8" : A.cls}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    };
   }
   function paneFocus(viol) {
     $("#pane").innerHTML = viol.length ? `<p class="small muted">Each time a student leaves a lesson or task page, switches tabs, exits full screen or tries developer tools. Newest first.</p><div class="tbl-wrap mt"><table class="tbl"><tr><th>When</th><th>Class</th><th>Student</th><th>Page</th><th>What happened</th><th>Warning</th></tr>${viol.slice().reverse().slice(0, 500).map(v => `<tr><td class="small">${esc(fmt(v.at))}</td><td>${esc(v.cls)}</td><td><b>${esc(v.name)}</b></td><td class="small">${esc(v.page)}</td><td class="small">${esc(v.reason)}</td><td>${esc(v.n)}</td></tr>`).join("")}</table></div>` : `<p class="muted">No warnings recorded.</p>`;
