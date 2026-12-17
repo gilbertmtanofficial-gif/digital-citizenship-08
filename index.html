@@ -428,6 +428,8 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
 .chk-row .chk-c.done { background: rgba(255,255,255,.55); color: var(--green); } .chk-row .chk-c.ret { background: rgba(255,255,255,.55); color: #b3261e; } .chk-row .chk-c.miss { background: var(--rowbg); color: var(--rowfg); opacity: .75; font-weight: 400; }
 .chk-sec td { background: var(--paper); font-weight: 700; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-top: 14px; }
 
+.cam-help ol { margin: 8px 0 0; padding-left: 20px; } .cam-help li { margin: 6px 0; line-height: 1.5; }
+
 </style>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231f3a5f'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-size='17' text-anchor='middle' fill='%23f6efdd'%3EDC%3C/text%3E%3C/svg%3E">
 </head>
@@ -438,7 +440,7 @@ html.touch textarea.input, html.touch input.input { font-size: 16px; }
   </div></header>
   <div class="focusbar" id="focusBar" hidden><div class="in"><span><b>Focus mode is on.</b> Stay on this page — leaving it, switching tabs or exiting full screen is recorded.</span><span id="focusCount"></span></div></div>
   <main id="view" class="wrap"></main>
-  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 25 · redo final video</span></div></footer>
+  <footer class="foot"><div class="in">Lesson content adapted from Common Sense Education (commonsense.org/education), shareable with attribution for noncommercial use. <span style="float:right;color:#9aa1ae">Version 26 · camera help + upload</span></div></footer>
   <div id="previewBar" class="previewbar" hidden><span><b>Student view</b> · <span id="previewWho"></span> · nothing is saved</span><a href="#admin">Back to admin</a></div>
   <div id="gate" class="gate" hidden><div class="lock-box"><div class="sym">!</div><h2 id="gateTitle">Full screen is required</h2><p id="gateText">Lessons and tasks open in full screen. Press the button to continue.</p><button class="btn" id="gateBtn">Continue in full screen</button></div></div>
   <div id="lockScreen" class="lockscreen" hidden><div class="lock-box"><div class="sym">||</div><h2>Your screen is locked</h2><p id="lockText">Mr. Gilbert has paused your screen. Please look up and listen.</p><p class="small" style="color:#8e97a8">This page will unlock by itself when your teacher allows it.</p></div></div>
@@ -461,6 +463,7 @@ window.CONFIG = {
 
   /* Final video task */
   VIDEO_SECONDS: 90,
+  UPLOAD_MAX_MB: 25,   /* biggest video file a student can upload (larger ones are shrunk in Chrome/Edge/Opera) */
 
   /* How often a student's screen checks for lock/unlock (seconds). */
   POLL_SECONDS: 15
@@ -1573,7 +1576,7 @@ window.QR = (function () {
 (function () {
   "use strict";
   if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.body.innerHTML = ""; } return; }
-  const SITE_VERSION = 25;
+  const SITE_VERSION = 26;
   const C = window.CONFIG, LS = window.LESSONS, T = C.TEACHER || "Mr. Gilbert";
   const $ = s => document.querySelector(s), view = $("#view");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -1729,6 +1732,7 @@ window.QR = (function () {
     $("#focusBar").hidden = false; focusCount();
     if (TOUCH && fsEl() && !isVideoEl(fsEl())) { const x = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen ? document.webkitExitFullscreen() : null; if (x && x.catch) x.catch(() => { }); }  /* leave full screen so the keyboard works */
     if (TOUCH) $("#focusBar .in span").innerHTML = "<b>Focus mode is on.</b> Stay in this lesson. Scrolling, the keyboard, videos and refreshing are fine; leaving for another app or tab is recorded.";
+    if (FM.page === "Final task") { $("#gate").hidden = true; $("#focusBar .in span").innerHTML = "<b>Final task.</b> Take your time: camera permission pop-ups and settings are not counted as warnings here."; return; }
     if (fsOK() && !fsEl()) { reqFS().then(() => { if (FM.on && !fsEl()) showGate(); }); setTimeout(() => { if (FM.on && fsOK() && !fsEl()) showGate(); }, 600); }
   }
   function exitFocus() {
@@ -1741,6 +1745,7 @@ window.QR = (function () {
     $("#focusCount").innerHTML = !max ? (n ? `<span class="warn">Warnings: ${n}. ${esc(T)} can see them.</span>` : "Warnings: 0") : n ? `<span class="warn">Warnings: ${n} of ${max}. At ${max} your screen locks.</span>` : `Warnings: 0 of ${max}`;
   }
   function showGate(title, text) {
+    if (FM.page === "Final task" && !title) return;
     if (TOUCH && !title) return;   /* tablets never use full screen, so never ask for it */
     $("#gateBtn").textContent = TOUCH ? "Back to the lesson" : "Continue in full screen";
     $("#gateTitle").textContent = title || "Full screen is required";
@@ -1751,6 +1756,7 @@ window.QR = (function () {
   async function strike(reason) {
     if (!FM.on || !S.token || !S.state || S.state.user.status === "locked") return;
     if (unloading) return;
+    if (FM.page === "Final task") return;   /* camera permission prompts, macOS settings and file pickers are not warnings */
     const now = Date.now(); if (now < FM.pause || now - FM.last < 2000) return; FM.last = now;
     await new Promise(r => setTimeout(r, 300));
     if (unloading) return;
@@ -2472,26 +2478,125 @@ window.QR = (function () {
   }
   function showRecorder() {
     const t = F.topic, max = C.VIDEO_SECONDS || 90;
-    $("#stage").innerHTML = `<div class="rec-grid"><div><div class="kicker">Your topic · ${esc(t.lesson)}</div><div class="topic">${esc(t.title)}</div><p class="mt" style="color:var(--ink-2)">${esc(t.hint)}</p></div>
+    $("#stage").innerHTML = `<div class="rec-grid"><div><div class="kicker">Your topic · ${esc(t.lesson)}</div><div class="topic">${esc(t.title)}</div><p class="mt" style="color:var(--ink-2)">${esc(t.hint)}</p>
+        <p class="small mt"><button class="btn link" id="uplAlt">Can't use the camera here? Upload a video file instead</button></p></div>
       <div><div class="cam" style="margin-top:0"><video id="cam" class="mirror" autoplay muted playsinline></video><div class="live" id="live" hidden>REC <span id="lt">0:00</span></div></div>
       <div class="bar mt"><i id="tb"></i></div><div class="row between mt-s"><span class="clock" id="tt">0:00</span><span class="small muted">limit ${clock(max)}</span></div>
       <div id="recMsg"></div><div class="row mt" id="ctl"><button class="btn red" id="recBtn" disabled>Start recording</button></div></div></div>`;
+    $("#uplAlt").onclick = showUpload;
     startCamera();
   }
+  function browserName() {
+    const u = navigator.userAgent;
+    return /OPR\/|Opera/.test(u) ? "Opera" : /Edg\//.test(u) ? "Microsoft Edge" : /Firefox\//.test(u) ? "Firefox" : /CriOS|Chrome\//.test(u) ? "Google Chrome" : /Safari\//.test(u) ? "Safari" : "your browser";
+  }
+  function cameraHelp(name) {
+    const br = browserName(), mac = /Macintosh/.test(navigator.userAgent) && !TOUCH, win = /Windows/.test(navigator.userAgent), ipad = TOUCH && /iPad|iPhone|Macintosh/.test(navigator.userAgent);
+    if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError")
+      return `<b>The camera is being used by another app.</b><ol><li>Close Zoom, Google Meet, Teams, FaceTime, Photo Booth or any other tab using the camera.</li><li>Then press <b>Try again</b>.</li></ol>`;
+    if (name === "NotFoundError" || name === "DevicesNotFoundError")
+      return `<b>No camera or microphone was found on this device.</b> Use a device with a camera, or upload a video you recorded on another device.`;
+    const steps = [`<li><b>Allow it for this website:</b> click the camera or lock icon at the left or right of the address bar, set <b>Camera</b> and <b>Microphone</b> to <b>Allow</b>, then press <b>Try again</b>.</li>`];
+    if (mac) steps.push(`<li><b>Allow it on the Mac:</b> Apple menu → <b>System Settings → Privacy &amp; Security → Camera</b>, turn on <b>${br}</b>. Do the same under <b>Microphone</b>. Then quit ${br} completely (<b>Cmd + Q</b>), open it again and come back to this page.</li>`);
+    if (win) steps.push(`<li><b>Allow it on Windows:</b> Start → <b>Settings → Privacy &amp; security → Camera</b>: turn on <b>Camera access</b> and <b>Let desktop apps access your camera</b>. Do the same under <b>Microphone</b>. Then close ${br} and open it again.</li>`);
+    if (ipad) steps.push(`<li><b>Allow it on the iPad:</b> open the <b>Settings</b> app → <b>${br === "Safari" ? "Apps → Safari" : br}</b> → set <b>Camera</b> and <b>Microphone</b> to <b>Allow</b>. Then reload this page.</li>`);
+    steps.push(`<li>Still not working? Try another browser (${mac ? "Safari or Google Chrome" : "Google Chrome"}), or <b>upload a video file instead</b> (below).</li>`);
+    return `<b>${br} isn't allowed to use the camera or microphone.</b><ol>${steps.join("")}</ol>`;
+  }
   async function startCamera() {
-    const msg = $("#recMsg");
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { msg.innerHTML = `<div class="msg bad">This browser can't record video. Use Chrome, Edge or Safari.</div>`; return; }
-    pauseFocus(30000);
-    try {
-      F.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" }, audio: { echoCancellation: true, noiseSuppression: true } });
-      pauseFocus(1500);
-      const v = $("#cam"); v.srcObject = F.stream; v.muted = true; v.controls = false; v.classList.add("mirror");
-      const rb = $("#recBtn"); rb.disabled = false; rb.onclick = startRecording;
-    } catch (e) {
-      pauseFocus(1500);
-      msg.innerHTML = `<div class="msg bad">The camera or microphone couldn't be opened (${esc(e.name || "error")}). Click the camera icon in the address bar, choose Allow, then <button class="btn link" id="again">try again</button>.</div>`;
-      $("#again").onclick = startCamera;
+    const msg = $("#recMsg"); if (!msg) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { msg.innerHTML = `<div class="msg bad">This browser can't record video. Try Google Chrome or Safari, or <button class="btn link" data-upl>upload a video file instead</button>.</div>`; msg.querySelector("[data-upl]").onclick = showUpload; return; }
+    msg.innerHTML = `<p class="small muted mt-s">Starting the camera… If your browser asks, choose <b>Allow</b>.</p>`;
+    const tries = [{ video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" }, audio: { echoCancellation: true, noiseSuppression: true } }, { video: true, audio: true }];
+    let err = null;
+    for (const c of tries) {
+      try { F.stream = await navigator.mediaDevices.getUserMedia(c); err = null; break; }
+      catch (e) { err = e; if (e && (e.name === "NotAllowedError" || e.name === "SecurityError")) break; }   /* a "no" won't change on retry */
     }
+    if (!$("#cam")) { if (F.stream) F.stream.getTracks().forEach(t => t.stop()); return; }
+    if (err) {
+      msg.innerHTML = `<div class="msg bad cam-help">${cameraHelp(err.name)}<div class="row mt-s"><button class="btn sm" id="again">Try again</button><button class="btn line sm" data-upl>Upload a video file instead</button></div><p class="small muted" style="margin:8px 0 0">Error code: ${esc(err.name || "unknown")}</p></div>`;
+      $("#again").onclick = startCamera; msg.querySelector("[data-upl]").onclick = showUpload;
+      return;
+    }
+    msg.innerHTML = "";
+    const v = $("#cam"); v.srcObject = F.stream; v.muted = true; v.controls = false; v.classList.add("mirror");
+    const rb = $("#recBtn"); rb.disabled = false; rb.onclick = startRecording;
+  }
+  /* ---- backup: upload a video recorded with another app or device ---- */
+  const UPLOAD_MAX = () => (C.UPLOAD_MAX_MB || 25) * 1048576;
+  function showUpload() {
+    stopCamera();
+    const t = F.topic;
+    $("#stage").innerHTML = `<div class="rec-grid"><div><div class="kicker">Your topic · ${esc(t.lesson)}</div><div class="topic">${esc(t.title)}</div><p class="mt" style="color:var(--ink-2)">${esc(t.hint)}</p></div>
+      <div><h3>Upload a video file</h3>
+        <ol class="small" style="padding-left:18px;color:var(--ink-2)"><li>Record yourself explaining the topic with any camera app: <b>Photo Booth</b> or <b>QuickTime</b> on a Mac, the <b>Camera</b> app on an iPad or phone, or the <b>Camera</b> app on Windows.</li>
+          <li>Keep it under <b>1 minute 30 seconds</b>. If you can, choose a lower quality (720p) so the file is smaller.</li><li>Choose the file below, watch it, then submit.</li></ol>
+        <label class="btn mt" for="vidFile">Choose video file</label><input type="file" id="vidFile" accept="video/*" hidden>
+        <div id="upMsg"></div><div class="cam mt" id="upCam" hidden style="margin-top:14px"><video id="cam" controls playsinline></video></div>
+        <div class="bar mt" id="upBarW" hidden><i id="tb"></i></div>
+        <div class="row mt" id="ctl"></div>
+        <p class="small mt"><button class="btn link" id="backRec">Back to recording with the camera</button></p></div></div>`;
+    $("#backRec").onclick = showRecorder;
+    const fi = $("#vidFile");
+    $("#stage").querySelector('label[for="vidFile"]').addEventListener("click", () => pauseFocus(120000));
+    fi.onchange = async () => { pauseFocus(2000); const f = fi.files[0]; if (f) await takeFile(f); fi.value = ""; };
+  }
+  function videoDuration(url) {
+    return new Promise(res => { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.playsInline = true;
+      v.onloadedmetadata = () => { if (v.duration === Infinity) { v.currentTime = 1e9; v.ontimeupdate = () => { v.ontimeupdate = null; res(v.duration); }; } else res(v.duration); };
+      v.onerror = () => res(NaN); v.src = url; });
+  }
+  async function takeFile(file) {
+    const msg = $("#upMsg"), ctl = $("#ctl"), max = (C.VIDEO_SECONDS || 90) + 5;
+    ctl.innerHTML = ""; $("#upCam").hidden = true;
+    if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/i.test(file.name)) { msg.innerHTML = `<div class="msg bad">That isn't a video file. Choose a video.</div>`; return; }
+    msg.innerHTML = `<p class="small muted mt-s">Checking the video…</p>`;
+    const url = URL.createObjectURL(file), secs = await videoDuration(url);
+    if (secs > max) { URL.revokeObjectURL(url); msg.innerHTML = `<div class="msg bad">This video is ${clock(secs)} long. It must be 1:30 or shorter. Record a shorter one.</div>`; return; }
+    let blob = file, name = file.name;
+    if (file.size > UPLOAD_MAX()) {
+      const v0 = document.createElement("video");
+      if (!(v0.captureStream || v0.mozCaptureStream) || !window.MediaRecorder) {
+        URL.revokeObjectURL(url);
+        msg.innerHTML = `<div class="msg bad">This video is ${(file.size / 1048576).toFixed(0)} MB, which is too big to upload (the limit is ${C.UPLOAD_MAX_MB || 25} MB). Record it again at a lower quality (720p) or shorter, or open this page in <b>Google Chrome</b> on a computer, which can shrink it for you.</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="msg">This video is ${(file.size / 1048576).toFixed(0)} MB, so it's being made smaller before uploading. This takes about as long as the video itself. Keep this page open.</div>`;
+      try { blob = await shrinkVideo(url, secs); name = "final.webm"; }
+      catch (e) { URL.revokeObjectURL(url); msg.innerHTML = `<div class="msg bad">The video couldn't be made smaller (${esc(e.message || e)}). Record it again at a lower quality or shorter.</div>`; return; }
+      if (blob.size > UPLOAD_MAX()) { URL.revokeObjectURL(url); msg.innerHTML = `<div class="msg bad">Even after shrinking, the video is too big. Record a shorter one.</div>`; return; }
+    }
+    URL.revokeObjectURL(url);
+    F.blob = blob; F.secs = isFinite(secs) ? secs : 0; F.fileName = name;
+    if (F.url) URL.revokeObjectURL(F.url); F.url = URL.createObjectURL(blob);
+    const v = $("#cam"); v.src = F.url; $("#upCam").hidden = false; $("#upBarW").hidden = true;
+    msg.innerHTML = `<div class="msg">Watch your video${F.secs ? ` (${Math.round(F.secs)} seconds)` : ""}. If you're happy with it, submit it.</div>`;
+    ctl.innerHTML = `<label class="btn line" for="vidFile">Choose a different file</label><button class="btn" id="send">Submit this video</button><button id="retry" hidden></button>`;
+    $("#send").onclick = submitVideo;
+  }
+  /* Re-encode a large video in the browser (Chrome, Edge, Opera, Firefox) at the same size as camera recordings. */
+  function shrinkVideo(url, secs) {
+    return new Promise((resolve, reject) => {
+      const v = document.createElement("video"); v.src = url; v.playsInline = true; v.preload = "auto";
+      v.onerror = () => reject(new Error("this video format can't be read here"));
+      v.onloadeddata = async () => {
+        try {
+          const vs = v.captureStream ? v.captureStream() : v.mozCaptureStream();
+          let audio = [];
+          try { const ac = new (window.AudioContext || window.webkitAudioContext)(), src = ac.createMediaElementSource(v), dst = ac.createMediaStreamDestination(); src.connect(dst); audio = dst.stream.getAudioTracks(); } catch (e) { audio = vs.getAudioTracks(); }
+          await v.play();
+          const ms = new MediaStream([...vs.getVideoTracks(), ...audio]), mime = pickMime(), chunks = [];
+          const rec = new MediaRecorder(ms, mime ? { mimeType: mime, videoBitsPerSecond: 700000, audioBitsPerSecond: 64000 } : undefined);
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => resolve(new Blob(chunks, { type: (rec.mimeType || "video/webm").split(";")[0] }));
+          rec.start(1000);
+          const bar = $("#tb"), w = $("#upBarW"); if (w) w.hidden = false;
+          v.ontimeupdate = () => { if (bar && isFinite(secs) && secs) bar.style.width = Math.min(100, v.currentTime / secs * 100) + "%"; };
+          v.onended = () => { if (rec.state === "recording") rec.stop(); };
+        } catch (e) { reject(e); }
+      };
+    });
   }
   function pickMime() { const o = ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4;codecs=avc1,mp4a", "video/mp4"]; return o.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ""; }
   function startRecording() {
@@ -2511,7 +2616,7 @@ window.QR = (function () {
   function finishRecording() {
     clearInterval(F.timer); F.timer = null;
     const type = (F.rec && F.rec.mimeType) || F.mime || "video/webm";
-    F.blob = new Blob(F.chunks, { type: type.split(";")[0] });
+    F.blob = new Blob(F.chunks, { type: type.split(";")[0] }); F.fileName = "";
     if (F.url) URL.revokeObjectURL(F.url); F.url = URL.createObjectURL(F.blob);
     if (F.stream) { F.stream.getTracks().forEach(t => t.stop()); F.stream = null; }
     const v = $("#cam"); if (!v) return;
@@ -2524,13 +2629,13 @@ window.QR = (function () {
   }
   async function submitVideo() {
     if (!F.blob || !F.blob.size) return toast("No recording found. Record again.");
-    if (F.blob.size > 38 * 1048576) return toast("This video is too large. Record a shorter one.");
+    if (F.blob.size > UPLOAD_MAX() + 1048576) return toast("This video is too large. Record a shorter one.");
     if (!(await confirmBox(F.redo ? "Replace your video?" : "Submit your video?", F.redo ? "Your new video will replace the one you submitted before. The old one is removed." : "Make sure you've watched it. You can still redo it later if you need to.", F.redo ? "Replace video" : "Submit"))) return;
     const b = $("#send"); busy(b, true, "Uploading — keep this page open"); $("#retry").disabled = true;
     try {
       const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(F.blob); });
-      const ext = F.blob.type.indexOf("mp4") >= 0 ? ".mp4" : ".webm";
-      const r = await api("submitVideo", { token: S.token, video: { name: "final" + ext, mime: F.blob.type, data }, seconds: Math.round(F.secs) });
+      const ext = F.fileName && /\.[a-z0-9]{2,4}$/i.test(F.fileName) ? F.fileName.match(/\.[a-z0-9]{2,4}$/i)[0].toLowerCase() : F.blob.type.indexOf("mp4") >= 0 ? ".mp4" : ".webm";
+      const r = await api("submitVideo", { token: S.token, video: { name: "final" + ext, mime: F.blob.type || "video/mp4", data }, seconds: Math.round(F.secs) });
       S.state = r.state; toast(F.redo ? "New video submitted. It replaced your old one." : "Video submitted.", 4000); F.redo = false; vFinal();
     } catch (e) { busy(b, false); $("#retry").disabled = false; if (e.auth) return logout(); $("#recMsg").innerHTML = `<div class="msg bad">${esc(e.message)} Your recording is still here — try submitting again.</div>`; }
   }
